@@ -74,6 +74,10 @@ class UserResource extends Resource
                     ->label(traduct('fields.name'))
                     ->maxLength(150)
                     ->regex(Regex::PERSON_NAME)
+                    ->placeholder('Nombre y apellidos')
+                    ->helperText('Nombre completo del usuario.')
+                    ->autocomplete('name')
+                    ->autocapitalize('words')
                     ->required(),
                 TextInput::make('email')
                     ->trim()
@@ -81,6 +85,8 @@ class UserResource extends Resource
                     ->email()
                     ->maxLength(150)
                     ->unique(ignoreRecord: true)
+                    ->placeholder('ejemplo@correo.com')
+                    ->autocomplete('email')
                     ->required(),
                 DateTimePicker::make('email_verified_at')
                     ->label(traduct('fields.email_verified_at'))

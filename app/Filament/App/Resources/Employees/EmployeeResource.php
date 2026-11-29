@@ -126,24 +126,36 @@ class EmployeeResource extends Resource
                                     ->required()
                                     ->maxLength(100)
                                     ->regex(Regex::PERSON_NAME)
+                                    ->placeholder('Ej. José')
+                                    ->helperText('Acepta tildes, ñ, espacios y guiones.')
+                                    ->autocomplete('given-name')
+                                    ->autocapitalize('words')
                                     ->label(traduct("fields.first_name")),
                                 TextInput::make('last_name')
                                     ->trim()
                                     ->required()
                                     ->regex(Regex::PERSON_NAME)
                                     ->maxLength(100)
+                                    ->placeholder('Ej. Pérez')
+                                    ->helperText('Acepta tildes, ñ, espacios y guiones.')
+                                    ->autocomplete('family-name')
+                                    ->autocapitalize('words')
                                     ->label(traduct("fields.last_name")),
                                 TextInput::make('personal_email')
                                     ->trim()
                                     ->email()
                                     ->default(null)
                                     ->maxLength(150)
+                                    ->placeholder('ejemplo@correo.com')
+                                    ->autocomplete('email')
                                     ->label(traduct("fields.personal_email")),
                                 TextInput::make('work_email')
                                     ->trim()
                                     ->email()
                                     ->default(null)
                                     ->maxLength(150)
+                                    ->placeholder('ejemplo@empresa.com')
+                                    ->autocomplete('email')
                                     ->label(traduct("fields.work_email")),
                                 TextInput::make('phone')
                                     ->trim()
@@ -151,6 +163,9 @@ class EmployeeResource extends Resource
                                     ->regex(Regex::PHONE)
                                     ->default(null)
                                     ->maxLength(50)
+                                    ->placeholder('+51 999 888 777')
+                                    ->helperText('Acepta +, espacios, guiones y paréntesis.')
+                                    ->autocomplete('tel')
                                     ->label(traduct("fields.phone")),
                             ]),
 

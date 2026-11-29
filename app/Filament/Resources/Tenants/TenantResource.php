@@ -76,13 +76,21 @@ class TenantResource extends Resource
                     ->required()
                     ->regex(Regex::PHRASE)
                     ->maxLength(150)
+                    ->placeholder('Ej. Mi Empresa S.A.C.')
+                    ->helperText('Nombre con el que se identificará la empresa.')
+                    ->autocomplete('organization')
+                    ->autocapitalize('words')
                     ->label(traduct('fields.name')),
                 TextInput::make('business_name')
                     ->trim()
                     ->label(traduct('fields.business_name'))
                     ->default(null)
                     ->regex(Regex::PHRASE)
-                    ->maxLength(200),
+                    ->maxLength(200)
+                    ->placeholder('Ej. Mi Empresa S.A.C.')
+                    ->helperText('Razón social o nombre comercial.')
+                    ->autocomplete('organization')
+                    ->autocapitalize('words'),
                 TextInput::make('tax_id')
                     ->trim()
                     ->label(traduct('fields.tax_id'))
@@ -95,14 +103,19 @@ class TenantResource extends Resource
                     ->email()
                     ->maxLength(150)
                     ->default(null)
-                    ->unique(ignoreRecord: true),
+                    ->unique(ignoreRecord: true)
+                    ->placeholder('ejemplo@empresa.com')
+                    ->autocomplete('email'),
                 TextInput::make('phone')
                     ->trim()
                     ->label(traduct('fields.phone'))
                     ->tel()
                     ->regex(Regex::PHONE)
                     ->maxLength(50)
-                    ->default(null),
+                    ->default(null)
+                    ->placeholder('+51 999 888 777')
+                    ->helperText('Acepta +, espacios, guiones y paréntesis.')
+                    ->autocomplete('tel'),
                 TextInput::make('country')
                     ->trim()
                     ->label(traduct('fields.country'))
