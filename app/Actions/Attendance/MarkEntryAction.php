@@ -12,8 +12,6 @@ use Carbon\Carbon;
 
 class MarkEntryAction
 {
-    public function __construct(private FindScheduleDayAction $findScheduleDay) {}
-
     public function execute(AttendanceSession $session, Employee $employee, Carbon $now, string $tz): AttendanceSession
     {
         if ($session->exists && $session->check_in_at) {
@@ -22,8 +20,8 @@ class MarkEntryAction
 
         $localNow = $now->copy()->setTimezone($tz);
         $today = $localNow->toDateString();
-        $scheduleDay = $this->findScheduleDay->execute($employee, $today, $localNow->dayOfWeekIso);
-        $policy = app(SchedulePolicyResolver::class)->forEmployee($employee);
+        $policy = app(SchedulePolicyResolver::class)->forEmployee($employee, $localNow);
+        $scheduleDay = $policy->scheduleDay($employee, $localNow);
 
         $lateMinutes = 0;
         $status = 'present';

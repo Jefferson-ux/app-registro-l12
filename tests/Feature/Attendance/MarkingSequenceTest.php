@@ -30,21 +30,21 @@ it('encadena entrada, inicio de descanso, fin de descanso y salida', function ()
 
     $this->actingAs($user);
     $action = app(MarkAttendanceAction::class);
-    $payload = ['employee_code' => $employee->employee_code, 'request_id' => (string) Str::uuid()];
+    $payload = fn () => ['employee_code' => $employee->employee_code, 'request_id' => (string) Str::uuid()];
 
-    $action->execute(markRequestFor($user, $payload));
+    $action->execute(markRequestFor($user, $payload()));
     expect(currentSessionFor($employee)->check_in_at)->not->toBeNull();
 
     markAt('13:05');
-    $breakStart = $action->execute(markRequestFor($user, $payload));
+    $breakStart = $action->execute(markRequestFor($user, $payload()));
     expect($breakStart['session']->break_start_at)->not->toBeNull();
 
     markAt('13:45');
-    $breakEnd = $action->execute(markRequestFor($user, $payload));
+    $breakEnd = $action->execute(markRequestFor($user, $payload()));
     expect($breakEnd['session']->break_end_at)->not->toBeNull();
 
     markAt('17:00');
-    $exit = $action->execute(markRequestFor($user, $payload));
+    $exit = $action->execute(markRequestFor($user, $payload()));
     expect($exit['session']->check_out_at)->not->toBeNull()
         ->and($exit['session']->worked_minutes)->toBe(500);
 
@@ -65,12 +65,12 @@ it('salta de entrada a salida cuando el horario no tiene descanso', function ():
 
     $this->actingAs($user);
     $action = app(MarkAttendanceAction::class);
-    $payload = ['employee_code' => $employee->employee_code, 'request_id' => (string) Str::uuid()];
+    $payload = fn () => ['employee_code' => $employee->employee_code, 'request_id' => (string) Str::uuid()];
 
-    $action->execute(markRequestFor($user, $payload));
+    $action->execute(markRequestFor($user, $payload()));
 
     markAt('17:00');
-    $exit = $action->execute(markRequestFor($user, $payload));
+    $exit = $action->execute(markRequestFor($user, $payload()));
 
     expect($exit['session']->break_start_at)->toBeNull()
         ->and($exit['session']->break_end_at)->toBeNull()
@@ -188,21 +188,78 @@ it('bloquea nuevas marcaciones cuando la jornada ya está completada', function 
 
     $this->actingAs($user);
     $action = app(MarkAttendanceAction::class);
-    $payload = ['employee_code' => $employee->employee_code, 'request_id' => (string) Str::uuid()];
+    $payload = fn () => ['employee_code' => $employee->employee_code, 'request_id' => (string) Str::uuid()];
 
-    $action->execute(markRequestFor($user, $payload));
+    $action->execute(markRequestFor($user, $payload()));
     markAt('13:05');
-    $action->execute(markRequestFor($user, $payload));
+    $action->execute(markRequestFor($user, $payload()));
     markAt('13:45');
-    $action->execute(markRequestFor($user, $payload));
+    $action->execute(markRequestFor($user, $payload()));
     markAt('17:00');
-    $action->execute(markRequestFor($user, $payload));
+    $action->execute(markRequestFor($user, $payload()));
 
     $before = AttendanceRecord::withoutGlobalScopes()->where('employee_id', $employee->id)->count();
 
-    $exception = attendanceFailure(fn () => $action->execute(markRequestFor($user, $payload)));
+    $exception = attendanceFailure(fn () => $action->execute(markRequestFor($user, $payload())));
 
     expect($exception->status)->toBe(409)
         ->and($exception->getMessage())->toContain('completada')
         ->and(AttendanceRecord::withoutGlobalScopes()->where('employee_id', $employee->id)->count())->toBe($before);
+});
+
+it('mantiene present con salida anticipada y registra los minutos', function (): void {
+    $tenant = tenantFixture();
+    $user = userFixture($tenant);
+    $employee = employeeFixture($tenant);
+    scheduleFixture($employee, withBreak: false);
+
+    $this->actingAs($user);
+    $action = app(MarkAttendanceAction::class);
+
+    $action->execute(markRequestFor($user, [
+        'employee_code' => $employee->employee_code,
+        'type' => 'ENTRY',
+        'request_id' => (string) Str::uuid(),
+    ]));
+
+    markAt('16:00');
+
+    $result = $action->execute(markRequestFor($user, [
+        'employee_code' => $employee->employee_code,
+        'type' => 'EXIT',
+        'request_id' => (string) Str::uuid(),
+    ]));
+
+    expect($result['session']->status)->toBe('present')
+        ->and($result['session']->early_leave_minutes)->toBe(60);
+});
+
+it('mantiene late cuando la entrada fue tarde aunque complete la jornada', function (): void {
+    $tenant = tenantFixture();
+    $user = userFixture($tenant);
+    $employee = employeeFixture($tenant);
+    scheduleFixture($employee, withBreak: false);
+
+    $this->actingAs($user);
+    $action = app(MarkAttendanceAction::class);
+
+    markAt('08:30');
+
+    $entry = $action->execute(markRequestFor($user, [
+        'employee_code' => $employee->employee_code,
+        'type' => 'ENTRY',
+        'request_id' => (string) Str::uuid(),
+    ]));
+
+    expect($entry['session']->status)->toBe('late');
+
+    markAt('17:00');
+
+    $exit = $action->execute(markRequestFor($user, [
+        'employee_code' => $employee->employee_code,
+        'type' => 'EXIT',
+        'request_id' => (string) Str::uuid(),
+    ]));
+
+    expect($exit['session']->status)->toBe('late');
 });

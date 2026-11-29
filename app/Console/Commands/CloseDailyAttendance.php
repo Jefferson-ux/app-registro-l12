@@ -21,9 +21,9 @@ class CloseDailyAttendance extends Command
 
     public function handle(SchedulePolicyResolver $policyResolver): int
     {
-        $targetDate = $this->resolveTargetDate();
+        $targetDates = $this->resolveTargetDates();
 
-        if ($targetDate === null) {
+        if ($targetDates === null) {
             return self::FAILURE;
         }
 
@@ -41,32 +41,36 @@ class CloseDailyAttendance extends Command
             return self::FAILURE;
         }
 
-        $this->info("Iniciando proceso de cierre de asistencia para la fecha: {$targetDate}");
+        foreach ($targetDates as $targetDate) {
+            $this->info("Iniciando proceso de cierre de asistencia para la fecha: {$targetDate}");
 
-        Tenant::query()
-            ->when($tenantId !== null, fn($query) => $query->whereKey($tenantId))
-            ->chunkById(10, function ($tenants) use ($targetDate, $policyResolver): void {
-                foreach ($tenants as $tenant) {
-                    try {
-                        $this->processTenant($tenant, $targetDate, $policyResolver);
-                    } catch (\Throwable $e) {
-                        $this->error("Error procesando el tenant ID {$tenant->id}: " . $e->getMessage());
-                        Log::error("Error en cierre de asistencia [Tenant: {$tenant->id}]: " . $e->getMessage());
+            Tenant::query()
+                ->when($tenantId !== null, fn($query) => $query->whereKey($tenantId))
+                ->chunkById(10, function ($tenants) use ($targetDate, $policyResolver): void {
+                    foreach ($tenants as $tenant) {
+                        try {
+                            $this->processTenant($tenant, $targetDate, $policyResolver);
+                        } catch (\Throwable $e) {
+                            $this->error("Error procesando el tenant ID {$tenant->id}: " . $e->getMessage());
+                            Log::error("Error en cierre de asistencia [Tenant: {$tenant->id}]: " . $e->getMessage());
+                        }
                     }
-                }
-            });
+                });
+        }
 
         $this->info('¡Proceso de cierre diario finalizado con éxito!');
 
         return self::SUCCESS;
     }
 
-    private function resolveTargetDate(): ?string
+    private function resolveTargetDates(): ?array
     {
         $dateOption = $this->option('date');
 
         if ($dateOption === null || $dateOption === '') {
-            return Carbon::today()->toDateString();
+            $today = Carbon::today();
+
+            return [$today->toDateString(), $today->copy()->subDay()->toDateString()];
         }
 
         if (preg_match('/^\d{2}\/\d{2}\/\d{2}$/D', $dateOption) !== 1) {
@@ -84,7 +88,7 @@ class CloseDailyAttendance extends Command
             return null;
         }
 
-        return $parsedDate->toDateString();
+        return [$parsedDate->toDateString()];
     }
 
     private function processTenant(Tenant $tenant, string $targetDate, SchedulePolicyResolver $policyResolver): void
@@ -99,24 +103,29 @@ class CloseDailyAttendance extends Command
                     $this->evaluateEmployee($employee, $targetDate, $policyResolver);
                 }
             });
+
+        $this->closeInactiveEmployeesSessions($tenant);
     }
 
     private function evaluateEmployee(Employee $employee, string $targetDate, SchedulePolicyResolver $policyResolver): void
     {
-        $policy = $policyResolver->forEmployee($employee);
-        $date = Carbon::parse($targetDate);
-        $now = Carbon::now($policy->timezone($employee));
+        $timezone = $employee->tenant?->timezone ?? config('app.timezone');
+        $date = Carbon::parse($targetDate, $timezone);
+        $policy = $policyResolver->forEmployee($employee, $date);
+        $now = Carbon::now($timezone);
 
-        $this->closeExpiredSessions($employee, $policy, $date, $now);
+        $this->closeExpiredSessions($employee, $date, $now, $policyResolver);
         $this->handleAbsence($employee, $policy, $date, $now);
     }
 
     private function closeExpiredSessions(
         Employee $employee,
-        SchedulePolicy $policy,
         Carbon $date,
         Carbon $now,
+        SchedulePolicyResolver $policyResolver,
     ): void {
+        $timezone = $employee->tenant?->timezone ?? config('app.timezone');
+
         $openSessions = AttendanceSession::withoutGlobalScopes()
             ->where('tenant_id', $employee->tenant_id)
             ->where('employee_id', $employee->id)
@@ -126,16 +135,39 @@ class CloseDailyAttendance extends Command
             ->get();
 
         foreach ($openSessions as $session) {
-            $deadline = $policy->closingDeadline($employee, $date, $session);
+            $sessionDate = $session->attendance_date
+                ? Carbon::parse($session->attendance_date->toDateString(), $timezone)
+                : $date;
+
+            $policy = $policyResolver->forEmployee($employee, $sessionDate);
+            $deadline = $policy->closingDeadline($employee, $sessionDate, $session);
 
             if ($deadline !== null && $now->gte($deadline)) {
                 $session->update([
                     'status' => 'incomplete',
                     'check_out_at' => $session->check_out_at
-                        ?? $policy->closingCheckOutAt($employee, $date, $session),
+                        ?? $policy->closingCheckOutAt($employee, $sessionDate, $session),
                 ]);
             }
         }
+    }
+
+    private function closeInactiveEmployeesSessions(Tenant $tenant): void
+    {
+        AttendanceSession::withoutGlobalScopes()
+            ->where('tenant_id', $tenant->id)
+            ->whereNotNull('check_in_at')
+            ->whereNull('check_out_at')
+            ->whereNotIn('status', ['incomplete', 'absent'])
+            ->whereHas('employee', function ($query): void {
+                $query->withoutGlobalScopes()
+                    ->where('employment_status', '!=', 'active');
+            })
+            ->chunkById(200, function ($sessions): void {
+                foreach ($sessions as $session) {
+                    $session->update(['status' => 'incomplete']);
+                }
+            });
     }
 
     private function handleAbsence(

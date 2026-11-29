@@ -21,7 +21,7 @@ interface SchedulePolicy
 
     public function closingCheckOutAt(Employee $employee, Carbon $date, ?AttendanceSession $session): ?Carbon;
 
-    public function marksAbsences(): bool;
+    public function marksAbsences(Employee $employee): bool;
 
     public function marksAbsenceOn(Employee $employee, Carbon $date, Carbon $now): bool;
 

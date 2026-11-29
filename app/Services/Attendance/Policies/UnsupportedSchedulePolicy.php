@@ -44,7 +44,7 @@ class UnsupportedSchedulePolicy implements SchedulePolicy
         return null;
     }
 
-    public function marksAbsences(): bool
+    public function marksAbsences(Employee $employee): bool
     {
         return false;
     }

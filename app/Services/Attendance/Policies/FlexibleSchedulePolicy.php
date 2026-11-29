@@ -19,7 +19,7 @@ class FlexibleSchedulePolicy implements SchedulePolicy
 
     public function worksOn(Employee $employee, Carbon $date): bool
     {
-        return $employee->activeSchedule() !== null;
+        return $employee->activeSchedule($date) !== null;
     }
 
     public function scheduleDay(Employee $employee, Carbon $date): ?WorkScheduleDay
@@ -38,7 +38,11 @@ class FlexibleSchedulePolicy implements SchedulePolicy
             return null;
         }
 
-        $rule = $this->rules($employee);
+        $sessionDate = $session->attendance_date
+            ? Carbon::parse($session->attendance_date->toDateString(), $this->timezone($employee))
+            : $date;
+
+        $rule = $this->rules($employee, $sessionDate);
 
         if (! $rule || $rule->max_shift_minutes === null) {
             return null;
@@ -56,14 +60,14 @@ class FlexibleSchedulePolicy implements SchedulePolicy
         return null;
     }
 
-    public function marksAbsences(): bool
+    public function marksAbsences(Employee $employee): bool
     {
-        return ! empty($this->expectedDays($this->rules(app(Employee::class))));
+        return ! empty($this->expectedDays($this->rules($employee)));
     }
 
     public function marksAbsenceOn(Employee $employee, Carbon $date, Carbon $now): bool
     {
-        $rule = $this->rules($employee);
+        $rule = $this->rules($employee, $date);
         $expectedDays = $this->expectedDays($rule);
 
         if (empty($expectedDays)) {
@@ -83,7 +87,7 @@ class FlexibleSchedulePolicy implements SchedulePolicy
 
     public function scheduledMinutesFor(Employee $employee, Carbon $date): int
     {
-        return (int) ($this->rules($employee)?->min_daily_minutes ?? 0);
+        return (int) ($this->rules($employee, $date)?->min_daily_minutes ?? 0);
     }
 
     public function validateEntry(Employee $employee, Carbon $now): void
@@ -100,9 +104,9 @@ class FlexibleSchedulePolicy implements SchedulePolicy
         $this->validateRestBetweenShifts($employee, $rule, $now);
     }
 
-    public function rules(Employee $employee): ?WorkFlexibleRule
+    public function rules(Employee $employee, ?Carbon $date = null): ?WorkFlexibleRule
     {
-        return $employee->activeSchedule()?->workSchedule?->flexibleRules;
+        return $employee->activeSchedule($date)?->workSchedule?->flexibleRules;
     }
 
     public function requiresBreak(Employee $employee): bool

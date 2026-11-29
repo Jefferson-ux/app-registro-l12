@@ -74,18 +74,6 @@ it('permite el inicio de refrigerio desde 30 minutos antes y lo rechaza antes de
         ->toThrow(AttendanceException::class);
 });
 
-it('rechaza el inicio de refrigerio después del límite de marcación', function () {
-    expect(fn() => validar(
-        AttendanceType::BreakStart,
-        new WorkScheduleDay([
-            'break_start_time' => '12:00:00',
-            'break_end_time' => '13:00:00',
-        ]),
-        null,
-        '2026-11-18 23:00:01',
-    ))->toThrow(AttendanceException::class);
-});
-
 it('exige la duración mínima configurada para terminar el refrigerio', function () {
     expect(fn() => validar(
         AttendanceType::BreakEnd,
@@ -113,13 +101,13 @@ it('permite terminar el refrigerio después de su hora de fin programada', funct
     ))->not->toThrow(AttendanceException::class);
 });
 
-it('rechaza cualquier marcación después de las 11 p. m.', function () {
+it('permite marcar después de las 11 p. m. si la regla de negocio lo permite', function () {
     expect(fn() => validar(
-        AttendanceType::Entry,
-        new WorkScheduleDay(['check_in_time' => '08:00:00']),
-        null,
-        '2026-11-18 23:00:01',
-    ))->toThrow(AttendanceException::class);
+        AttendanceType::BreakStart,
+        new WorkScheduleDay(['break_start_time' => '23:30:00']),
+        new AttendanceSession(['check_in_at' => '2026-11-18 20:00:00']),
+        '2026-11-18 23:30:00',
+    ))->not->toThrow(AttendanceException::class);
 });
 
 it('obliga a esperar 10 minutos después del fin del refrigerio para marcar la salida', function () {

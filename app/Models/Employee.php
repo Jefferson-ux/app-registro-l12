@@ -137,7 +137,7 @@ class Employee extends Model
         return true;
     }*/
 
-    public function activeSchedule(): ?EmployeeSchedule
+    public function activeSchedule(?Carbon $date = null): ?EmployeeSchedule
     {
         // NUEVO FILTRO DE SEGURIDAD: Si el empleado no está ACTIVO en la empresa,
         // se corta la consulta y no se le otorga ningún horario vigente hoy.
@@ -145,15 +145,15 @@ class Employee extends Model
             return null;
         }
 
-        $today = $this->todayInTenantTimezone()->toDateString();
+        $reference = ($date ?? $this->todayInTenantTimezone())->toDateString();
 
         return $this->schedules()
             ->where('status', true)
-            ->whereDate('start_date', '<=', $today)
+            ->whereDate('start_date', '<=', $reference)
             ->where(
                 fn($query) =>
                 $query->whereNull('end_date')
-                    ->orWhereDate('end_date', '>=', $today)
+                    ->orWhereDate('end_date', '>=', $reference)
             )
             ->latest('start_date')
             ->first();
@@ -173,7 +173,7 @@ class Employee extends Model
 
     public function hasBreakOn(Carbon $date): bool
     {
-        $day = $this->activeSchedule()
+        $day = $this->activeSchedule($date)
             ?->workSchedule
             ?->days()
             ->where('day_of_week', $date->dayOfWeekIso)
@@ -211,12 +211,12 @@ class Employee extends Model
 
     public function todayScheduleAnalysis(): array
     {
-        $activeSchedule = $this->activeSchedule();
+        $reference = $this->currentShiftDate();
+        $activeSchedule = $this->activeSchedule($reference);
 
         // Reutilizamos la lógica de las funciones de arriba pasándoles el horario en memoria si fuera necesario,
         // o llamándolas directamente ya que Eloquent guarda en caché las relaciones repetidas en la misma petición.
-        $policy = app(SchedulePolicyResolver::class)->forEmployee($this);
-        $reference = $this->currentShiftDate();
+        $policy = app(SchedulePolicyResolver::class)->forEmployee($this, $reference);
 
         return [
             'has_active_contract'  => $activeSchedule !== null,

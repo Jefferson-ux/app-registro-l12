@@ -27,8 +27,6 @@ class AttendanceMarkingWindowService
 
     public const MINIMUM_TIME_AFTER_BREAK_MINUTES = 10;
 
-    public const LAST_MARKING_TIME = '23:00:00';
-
     public function validate(Employee $employee, ?string $requestedType, ?WorkScheduleDay $scheduleDay): void
     {
         $policy = app(SchedulePolicyResolver::class)->forEmployee($employee);
@@ -54,18 +52,19 @@ class AttendanceMarkingWindowService
             $session->setRelation('employee', $employee);
         }
 
-        if ($policy instanceof FixedSchedulePolicy
-            && $session?->check_in_at
-            && ! $session->check_out_at
-            && ! in_array($session->status, ['incomplete', 'absent'], true)) {
+        if ($policy instanceof FixedSchedulePolicy) {
             $deadline = $policy->closingDeadline($employee, $now->copy(), $session);
 
             if ($deadline !== null && $now->gte($deadline)) {
-                $session->update([
-                    'status' => 'incomplete',
-                    'check_out_at' => $session->check_out_at
-                        ?? $policy->closingCheckOutAt($employee, $now->copy(), $session),
-                ]);
+                if ($session?->check_in_at
+                    && ! $session->check_out_at
+                    && ! in_array($session->status, ['incomplete', 'absent'], true)) {
+                    $session->update([
+                        'status' => 'incomplete',
+                        'check_out_at' => $session->check_out_at
+                            ?? $policy->closingCheckOutAt($employee, $now->copy(), $session),
+                    ]);
+                }
 
                 throw new AttendanceException('La jornada ya fue cerrada automáticamente por superar el tiempo permitido.', 409);
             }
@@ -124,12 +123,6 @@ class AttendanceMarkingWindowService
 
             return $this->scheduledTime($scheduleDay, $field, $today, $timezone);
         };
-
-        $lastMarkingTime = Carbon::parse($today . ' ' . self::LAST_MARKING_TIME, $timezone);
-
-        if ($now->gt($lastMarkingTime)) {
-            throw new AttendanceException('Las marcaciones se aceptan hasta las 11:00 p. m.', 422);
-        }
 
         if ($type !== AttendanceType::Entry && $session?->check_in_at) {
             $earliestNextMark = Carbon::parse($session->check_in_at)

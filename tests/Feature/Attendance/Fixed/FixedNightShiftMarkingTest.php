@@ -251,3 +251,65 @@ it('cierra automáticamente una sesión fija si se marca después del auto cierr
         ->and($session->check_out_at)->not->toBeNull()
         ->and($session->check_out_at->format('H:i'))->toBe('17:00');
 });
+
+it('bloquea una entrada después del auto cierre aunque no exista sesión previa', function (): void {
+    $tenant = tenantFixture();
+    $branch = branchFixture($tenant);
+    [, $token] = kioskDeviceFixture($tenant, $branch);
+
+    $employee = employeeFixture($tenant, ['employee_code' => 'EMP-FIX-TARDE']);
+    fixedNightScheduleFixture($tenant, $employee, dayOfWeek: 1, dayAttributes: [
+        'check_in_time' => '08:00:00',
+        'check_out_time' => '17:00:00',
+        'auto_close_after_minutes' => 10,
+    ]);
+
+    Carbon::setTestNow(Carbon::create(2026, 11, 23, 18, 0, 0, 'America/Lima'));
+
+    connectFixedNightKiosk($this, $token);
+
+    $this->withToken($token)
+        ->postJson('/api/v1/attendance/mark', fixedNightMarkPayload('EMP-FIX-TARDE', 'ENTRY'))
+        ->assertStatus(409)
+        ->assertJsonPath('success', false);
+
+    auth()->forgetGuards();
+
+    expect(AttendanceSession::withoutGlobalScopes()->where('employee_id', $employee->id)->count())->toBe(0);
+});
+
+it('no permite marcar si el turno fijo ya quedó como absent', function (): void {
+    $tenant = tenantFixture();
+    $branch = branchFixture($tenant);
+    [, $token] = kioskDeviceFixture($tenant, $branch);
+
+    $employee = employeeFixture($tenant, ['employee_code' => 'EMP-FIX-AUSENTE']);
+    fixedNightScheduleFixture($tenant, $employee, dayOfWeek: 1, dayAttributes: [
+        'check_in_time' => '08:00:00',
+        'check_out_time' => '17:00:00',
+        'auto_close_after_minutes' => 10,
+    ]);
+
+    $session = AttendanceSession::create([
+        'tenant_id' => $tenant->id,
+        'employee_id' => $employee->id,
+        'attendance_date' => '2026-11-23',
+        'status' => 'absent',
+    ]);
+
+    Carbon::setTestNow(Carbon::create(2026, 11, 23, 18, 0, 0, 'America/Lima'));
+
+    connectFixedNightKiosk($this, $token);
+
+    $this->withToken($token)
+        ->postJson('/api/v1/attendance/mark', fixedNightMarkPayload('EMP-FIX-AUSENTE', 'ENTRY'))
+        ->assertStatus(409)
+        ->assertJsonPath('success', false);
+
+    auth()->forgetGuards();
+
+    $session->refresh();
+
+    expect($session->status)->toBe('absent')
+        ->and($session->check_in_at)->toBeNull();
+});

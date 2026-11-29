@@ -24,7 +24,7 @@ class FixedSchedulePolicy implements SchedulePolicy
 
     public function scheduleDay(Employee $employee, Carbon $date): ?WorkScheduleDay
     {
-        return $employee->activeSchedule()
+        return $employee->activeSchedule($date)
             ?->workSchedule
             ?->days()
             ->where('day_of_week', $date->dayOfWeekIso)
@@ -72,14 +72,14 @@ class FixedSchedulePolicy implements SchedulePolicy
         return $this->checkOutAt($day, $targetDate, $this->timezone($employee));
     }
 
-    public function marksAbsences(): bool
+    public function marksAbsences(Employee $employee): bool
     {
         return true;
     }
 
     public function marksAbsenceOn(Employee $employee, Carbon $date, Carbon $now): bool
     {
-        if (! $this->marksAbsences() || ! $this->worksOn($employee, $date)) {
+        if (! $this->marksAbsences($employee) || ! $this->worksOn($employee, $date)) {
             return false;
         }
 

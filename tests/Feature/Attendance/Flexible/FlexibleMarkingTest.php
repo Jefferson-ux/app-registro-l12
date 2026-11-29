@@ -370,3 +370,64 @@ it('usa cero como scheduled_minutes cuando min_daily_minutes es nulo o cero', fu
     'nulo' => [null],
     'cero' => [0],
 ]);
+
+it('registra early_leave_minutes cuando no cumple min_daily_minutes', function (): void {
+    $tenant = tenantFixture();
+    $branch = branchFixture($tenant);
+    [, $token] = kioskDeviceFixture($tenant, $branch);
+
+    $employee = employeeFixture($tenant, ['employee_code' => 'EMP-FLEX-EARLY']);
+    flexibleScheduleFixture($tenant, $employee, ['min_daily_minutes' => 240]);
+
+    connectFlexibleKiosk($this, $token);
+
+    $this->withToken($token)
+        ->postJson('/api/v1/attendance/mark', flexibleMarkPayload('EMP-FLEX-EARLY', 'ENTRY'))
+        ->assertOk();
+
+    auth()->forgetGuards();
+
+    Carbon::setTestNow(Carbon::create(2026, 11, 23, 10, 0, 0, 'America/Lima'));
+
+    $this->withToken($token)
+        ->postJson('/api/v1/attendance/mark', flexibleMarkPayload('EMP-FLEX-EARLY', 'EXIT'))
+        ->assertOk();
+
+    auth()->forgetGuards();
+
+    $session = flexibleSessionFor($employee);
+
+    expect($session->worked_minutes)->toBe(120)
+        ->and($session->early_leave_minutes)->toBe(120)
+        ->and($session->status)->toBe('present');
+});
+
+it('no registra early_leave cuando cumple min_daily_minutes', function (): void {
+    $tenant = tenantFixture();
+    $branch = branchFixture($tenant);
+    [, $token] = kioskDeviceFixture($tenant, $branch);
+
+    $employee = employeeFixture($tenant, ['employee_code' => 'EMP-FLEX-COMPLETE']);
+    flexibleScheduleFixture($tenant, $employee, ['min_daily_minutes' => 240]);
+
+    connectFlexibleKiosk($this, $token);
+
+    $this->withToken($token)
+        ->postJson('/api/v1/attendance/mark', flexibleMarkPayload('EMP-FLEX-COMPLETE', 'ENTRY'))
+        ->assertOk();
+
+    auth()->forgetGuards();
+
+    Carbon::setTestNow(Carbon::create(2026, 11, 23, 12, 0, 0, 'America/Lima'));
+
+    $this->withToken($token)
+        ->postJson('/api/v1/attendance/mark', flexibleMarkPayload('EMP-FLEX-COMPLETE', 'EXIT'))
+        ->assertOk();
+
+    auth()->forgetGuards();
+
+    $session = flexibleSessionFor($employee);
+
+    expect($session->worked_minutes)->toBe(240)
+        ->and($session->early_leave_minutes)->toBe(0);
+});

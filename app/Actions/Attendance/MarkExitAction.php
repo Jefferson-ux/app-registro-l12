@@ -6,13 +6,12 @@ use App\Exceptions\AttendanceException;
 use App\Models\AttendanceSession;
 use App\Models\Employee;
 use App\Services\Attendance\Policies\FixedSchedulePolicy;
+use App\Services\Attendance\Policies\FlexibleSchedulePolicy;
 use App\Services\Attendance\SchedulePolicyResolver;
 use Carbon\Carbon;
 
 class MarkExitAction
 {
-    public function __construct(private FindScheduleDayAction $findScheduleDay) {}
-
     public function execute(AttendanceSession $session, Employee $employee, Carbon $now, string $tz): AttendanceSession
     {
         if (! $session->exists || ! $session->check_in_at) {
@@ -27,11 +26,9 @@ class MarkExitAction
         $shiftDate = $session->attendance_date
             ? Carbon::parse($session->attendance_date)->toDateString()
             : $localNow->toDateString();
-        $scheduleDay = $this->findScheduleDay->execute(
-            $employee,
-            $shiftDate,
-            Carbon::parse($shiftDate)->dayOfWeekIso
-        );
+        $shiftDateCarbon = Carbon::parse($shiftDate, $tz);
+        $policy = app(SchedulePolicyResolver::class)->forEmployee($employee, $shiftDateCarbon);
+        $scheduleDay = $policy->scheduleDay($employee, $shiftDateCarbon);
 
         $workedMinutes = (int) Carbon::parse($session->check_in_at)->diffInMinutes($now);
 
@@ -45,7 +42,6 @@ class MarkExitAction
         $overtimeMinutes = 0;
 
         if ($scheduleDay && $scheduleDay->is_working_day) {
-            $policy = app(SchedulePolicyResolver::class)->forEmployee($employee);
             $scheduledOut = $policy instanceof FixedSchedulePolicy
                 ? $policy->scheduledDateTime($scheduleDay, $shiftDate, 'check_out_time', $tz)
                 : $this->at($shiftDate, $scheduleDay->check_out_time, $tz);
@@ -58,6 +54,12 @@ class MarkExitAction
                 } elseif ($localNow->gt($scheduledOut)) {
                     $overtimeMinutes = (int) $scheduledOut->diffInMinutes($localNow);
                 }
+            }
+        } elseif ($policy instanceof FlexibleSchedulePolicy) {
+            $minDailyMinutes = (int) ($policy->rules($employee, $shiftDateCarbon)?->min_daily_minutes ?? 0);
+
+            if ($minDailyMinutes > 0 && $workedMinutes < $minDailyMinutes) {
+                $earlyLeaveMinutes = $minDailyMinutes - $workedMinutes;
             }
         }
 

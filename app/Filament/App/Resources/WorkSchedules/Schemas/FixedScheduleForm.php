@@ -97,8 +97,10 @@ class FixedScheduleForm
 
                         static::rowTime('check_in_time')
                             ->required(fn(Get $get) => (bool) $get('is_working_day')),
-                        static::rowTime('break_start_time'),
-                        static::rowTime('break_end_time'),
+                        static::rowTime('break_start_time')
+                            ->required(fn(Get $get) => (bool) $get('is_working_day') && filled($get('break_end_time'))),
+                        static::rowTime('break_end_time')
+                            ->required(fn(Get $get) => (bool) $get('is_working_day') && filled($get('break_start_time'))),
                         static::rowTime('check_out_time')
                             ->required(fn(Get $get) => (bool) $get('is_working_day')),
 

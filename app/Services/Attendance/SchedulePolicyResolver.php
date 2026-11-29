@@ -7,6 +7,7 @@ use App\Services\Attendance\Contracts\SchedulePolicy;
 use App\Services\Attendance\Policies\FixedSchedulePolicy;
 use App\Services\Attendance\Policies\FlexibleSchedulePolicy;
 use App\Services\Attendance\Policies\UnsupportedSchedulePolicy;
+use Carbon\Carbon;
 
 class SchedulePolicyResolver
 {
@@ -19,8 +20,8 @@ class SchedulePolicyResolver
         };
     }
 
-    public function forEmployee(Employee $employee): SchedulePolicy
+    public function forEmployee(Employee $employee, ?Carbon $date = null): SchedulePolicy
     {
-        return $this->for($employee->activeSchedule()?->workSchedule?->schedule_type);
+        return $this->for($employee->activeSchedule($date)?->workSchedule?->schedule_type);
     }
 }

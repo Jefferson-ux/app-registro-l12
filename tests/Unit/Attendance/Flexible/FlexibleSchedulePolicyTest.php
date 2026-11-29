@@ -63,8 +63,16 @@ it('cierra la jornada al cumplirse max_shift_minutes desde la entrada', function
         ->toBe($checkIn->copy()->addMinutes(300)->toDateTimeString());
 });
 
-it('nunca marca inasistencias', function (): void {
-    expect((new FlexibleSchedulePolicy)->marksAbsences())->toBeFalse();
+it('marca inasistencias cuando tiene días esperados', function (): void {
+    [$employee] = flexiblePolicyFixture(['expected_days' => [1, 3, 5]]);
+
+    expect((new FlexibleSchedulePolicy)->marksAbsences($employee))->toBeTrue();
+});
+
+it('no marca inasistencias cuando no tiene días esperados', function (): void {
+    [$employee] = flexiblePolicyFixture();
+
+    expect((new FlexibleSchedulePolicy)->marksAbsences($employee))->toBeFalse();
 });
 
 it('permite entrar cuando no hay ventana configurada', function (): void {
