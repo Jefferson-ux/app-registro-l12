@@ -329,6 +329,60 @@ class AttendanceSessionResource extends Resource
             ->stackedOnMobile()
             ->defaultSort('created_at', 'desc')
             ->filters([
+                SelectFilter::make('attendance_date_preset')
+                    ->label('Fecha')
+                    ->options([
+                        'today' => 'Hoy',
+                        'yesterday' => 'Ayer',
+                        'last_7_days' => 'Últimos 7 días',
+                        'this_month' => 'Este mes',
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return match ($data['value'] ?? null) {
+                            'today' => $query->whereDate('attendance_date', today()),
+                            'yesterday' => $query->whereDate('attendance_date', today()->subDay()),
+                            'last_7_days' => $query
+                                ->whereDate('attendance_date', '>=', today()->subDays(6))
+                                ->whereDate('attendance_date', '<=', today()),
+                            'this_month' => $query
+                                ->whereDate('attendance_date', '>=', today()->startOfMonth())
+                                ->whereDate('attendance_date', '<=', today()),
+                            default => $query,
+                        };
+                    }),
+                Filter::make('attendance_date_range')
+                    ->label('Rango de fechas')
+                    ->schema([
+                        DatePicker::make('from')
+                            ->label('Desde')
+                            ->native(false)
+                            ->displayFormat('d/m/Y'),
+                        DatePicker::make('until')
+                            ->label('Hasta')
+                            ->native(false)
+                            ->displayFormat('d/m/Y'),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query
+                            ->when(
+                                $data['from'] ?? null,
+                                fn(Builder $query, $date): Builder => $query->whereDate('attendance_date', '>=', $date),
+                            )
+                            ->when(
+                                $data['until'] ?? null,
+                                fn(Builder $query, $date): Builder => $query->whereDate('attendance_date', '<=', $date),
+                            );
+                    }),
+                SelectFilter::make('status')
+                    ->label('Estado')
+                    ->options([
+                        'present' => traductShort('status.session.present'),
+                        'late' => traductShort('status.session.late'),
+                        'absent' => traductShort('status.session.absent'),
+                        'incomplete' => traductShort('status.session.incomplete'),
+                        'holiday' => traductShort('status.session.holiday'),
+                        'leave' => traductShort('status.session.leave'),
+                    ]),
                 Filter::make('employee_code_filter')
                     ->schema([
                         TextInput::make('employee_code')
