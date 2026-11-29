@@ -90,7 +90,8 @@ class DepartmentResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Departamento')
+                Tabs::make()
+                    ->label(traductModel('department'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct("sections.general"))

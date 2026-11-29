@@ -230,7 +230,8 @@ class RoleResource extends Resource
                     ->columnSpanFull(),
 
 
-                Tabs::make(traduct('fields.permissions'))
+                Tabs::make()
+                    ->label(traduct('fields.permissions'))
                     ->hidden(fn($record) => $record?->is_protected ?? false)
                     ->tabs(
                         static::permissionGroups()
@@ -306,7 +307,8 @@ class RoleResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Rol')
+                Tabs::make()
+                    ->label(traductModel('role'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct('sections.general'))
@@ -358,15 +360,19 @@ class RoleResource extends Resource
                     ->weight('bold')
                     ->searchable(),
                 TextColumn::make('label')
-                    ->placeholder('sin etiqueta')
+                    ->placeholder(traduct('empty.label'))
+                    ->label(traduct('fields.label'))
                     ->searchable(),
                 TextColumn::make('guard_name')
+                    ->label(traduct('fields.guard_name'))
                     ->searchable(),
                 TextColumn::make('created_at')
+                    ->label(traduct('fields.created_at'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
+                    ->label(traduct('fields.updated_at'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

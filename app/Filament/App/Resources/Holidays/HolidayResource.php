@@ -85,7 +85,8 @@ class HolidayResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Feriado')
+                Tabs::make()
+                    ->label(traductModel('holiday'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct('sections.general'))

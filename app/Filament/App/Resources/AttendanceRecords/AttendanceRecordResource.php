@@ -145,7 +145,8 @@ class AttendanceRecordResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Marcacion')
+                Tabs::make()
+                    ->label(traductModel('attendance_record'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct('sections.general'))

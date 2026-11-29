@@ -140,7 +140,8 @@ class AttendanceSessionResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Asistencia')
+                Tabs::make()
+                    ->label(traductModel('attendance_session'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct('sections.summary'))
@@ -330,12 +331,12 @@ class AttendanceSessionResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->filters([
                 SelectFilter::make('attendance_date_preset')
-                    ->label('Fecha')
+                    ->label(traduct('fields.date'))
                     ->options([
-                        'today' => 'Hoy',
-                        'yesterday' => 'Ayer',
-                        'last_7_days' => 'Últimos 7 días',
-                        'this_month' => 'Este mes',
+                        'today' => traduct('fields.today'),
+                        'yesterday' => traduct('fields.yesterday'),
+                        'last_7_days' => traduct('fields.last_7_days'),
+                        'this_month' => traduct('fields.this_month'),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return match ($data['value'] ?? null) {
@@ -351,14 +352,14 @@ class AttendanceSessionResource extends Resource
                         };
                     }),
                 Filter::make('attendance_date_range')
-                    ->label('Rango de fechas')
+                    ->label(traduct('fields.date_range'))
                     ->schema([
                         DatePicker::make('from')
-                            ->label('Desde')
+                            ->label(traduct('fields.from'))
                             ->native(false)
                             ->displayFormat('d/m/Y'),
                         DatePicker::make('until')
-                            ->label('Hasta')
+                            ->label(traduct('fields.until'))
                             ->native(false)
                             ->displayFormat('d/m/Y'),
                     ])
@@ -374,7 +375,7 @@ class AttendanceSessionResource extends Resource
                             );
                     }),
                 SelectFilter::make('status')
-                    ->label('Estado')
+                    ->label(traduct('fields.status'))
                     ->options([
                         'present' => traductShort('status.session.present'),
                         'late' => traductShort('status.session.late'),
@@ -388,7 +389,7 @@ class AttendanceSessionResource extends Resource
                         TextInput::make('employee_code')
                             ->trim()
                             ->label(traduct('fields.employee'))
-                            ->placeholder('Ej: EMP-001')
+                            ->placeholder(traduct('fields.employee_code_placeholder'))
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query->when(
@@ -463,27 +464,19 @@ class AttendanceSessionResource extends Resource
         $diffInMinutes = (int) $date->diffInMinutes($now);
         $diffInHours = (int) $date->diffInHours($now);
 
-        if ($diffInSeconds === 1) {
-            return "hace {$diffInSeconds} segundo";
-        }
-
         if ($diffInSeconds < 60) {
-            return "hace {$diffInSeconds} segundos";
+            return trans_choice('messages.relative_time.seconds_ago', $diffInSeconds, ['count' => $diffInSeconds]);
         }
-
 
         if ($diffInMinutes < 60) {
-            return "hace {$diffInMinutes} min";
-        }
-
-        if ($diffInHours === 1) {
-            $mins = $date->copy()->addHour()->diffInMinutes($now); // o simplemente el módulo
-            return "hace 1 h y " . ($diffInMinutes % 60) . " m";
+            return trans_choice('messages.relative_time.minutes_ago', $diffInMinutes, ['count' => $diffInMinutes]);
         }
 
         if ($diffInHours < 8) {
-            $minsRestantes = $diffInMinutes % 60;
-            return "hace {$diffInHours} h y {$minsRestantes} m";
+            return __('messages.relative_time.hours_minutes_ago', [
+                'hours' => $diffInHours,
+                'minutes' => $diffInMinutes % 60,
+            ]);
         }
 
         return $date->translatedFormat('d/m/Y h:i A');

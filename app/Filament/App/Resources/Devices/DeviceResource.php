@@ -91,10 +91,11 @@ class DeviceResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('DeviceTabs')
+                Tabs::make()
+                    ->label(traductModel('device'))
                     ->columnSpanFull()
                     ->tabs([
-                        Tab::make(traduct('fields.general'))
+                        Tab::make(traduct('sections.general'))
                             ->schema([
                                 TextEntry::make('name')
                                     ->label(__('fields.name')),

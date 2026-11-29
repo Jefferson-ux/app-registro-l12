@@ -72,8 +72,8 @@ class UserResource extends Resource
                     ->label(traduct('fields.name'))
                     ->maxLength(150)
                     ->regex(Regex::PERSON_NAME)
-                    ->placeholder('Nombre y apellidos')
-                    ->helperText('Nombre completo del usuario.')
+                    ->placeholder(traduct('fields.user_name_placeholder'))
+                    ->helperText(traduct('fields.user_name_helper'))
                     ->autocomplete('name')
                     ->autocapitalize('words')
                     ->required(),
@@ -83,7 +83,7 @@ class UserResource extends Resource
                     ->email()
                     ->maxLength(150)
                     ->unique(ignoreRecord: true)
-                    ->placeholder('ejemplo@correo.com')
+                    ->placeholder(traduct('fields.email_placeholder'))
                     ->autocomplete('email')
                     ->required(),
                 DateTimePicker::make('email_verified_at')
@@ -152,7 +152,8 @@ class UserResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Usuario')
+                Tabs::make()
+                    ->label(traductModel('user'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct('sections.general'))
@@ -216,6 +217,7 @@ class UserResource extends Resource
             ->columns([
 
                 TextColumn::make('name')
+                    ->label(traduct('fields.name'))
                     ->searchable(),
                 TextColumn::make('email')
                     ->label(traduct('fields.email'))

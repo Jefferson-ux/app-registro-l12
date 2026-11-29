@@ -122,7 +122,7 @@ class BranchResource extends Resource
 
                 // --- FILA 3: Ancho completo y mayor altura para el mapa ---
                 Map::make('location')
-                    ->label('Ubicación en el mapa')
+                    ->label(traduct('fields.map_location'))
                     ->columnSpanFull() // Ocupa las 3 columnas
                     ->extraStyles([
                         'min-height: 500px', // Aumenta el alto del mapa para mayor comodidad
@@ -160,10 +160,11 @@ class BranchResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Sucursal')
+                Tabs::make()
+                    ->label(traductModel('branch'))
                     ->columnSpanFull()
                     ->tabs([
-                        Tab::make('General')
+                        Tab::make(traduct('sections.general'))
                             ->icon(Heroicon::OutlinedBuildingStorefront)
                             ->columns(2)
                             ->schema([
@@ -173,10 +174,10 @@ class BranchResource extends Resource
                                     ->label(traduct("fields.branch_name")),
                                 TextEntry::make('address')
                                     ->placeholder('-')
-                                    ->label(traduct("fields.adress")),
+                                    ->label(traduct("fields.address")),
                             ]),
 
-                        Tab::make('Ubicación')
+                        Tab::make(traduct('sections.location'))
                             ->icon(Heroicon::OutlinedMapPin)
                             ->columns(3)
                             ->schema([
@@ -194,7 +195,7 @@ class BranchResource extends Resource
                                     ->label(traduct("fields.allowed_radius")),
                             ]),
 
-                        Tab::make('Auditoría')
+                        Tab::make(traduct('sections.audit'))
                             ->icon(Heroicon::OutlinedClock)
                             ->columns(3)
                             ->schema([
@@ -241,7 +242,7 @@ class BranchResource extends Resource
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
-                    ->label(traduct("fields.created")),
+                    ->label(traduct("fields.created_at")),
                 TextColumn::make('updated_at')
                     ->dateTime('d/m/Y H:i')
                     ->sortable()
@@ -290,7 +291,7 @@ class BranchResource extends Resource
                                 ->danger()
                                 ->title(__('messages.cannot_delete_title'))
                                 ->body(__('messages.restrict_delete_body', [
-                                    'entity' => traductModel('plan'),
+                                    'entity' => traductModel('branch'),
                                     'name'   => $record->name,
                                 ]))
                                 ->persistent()

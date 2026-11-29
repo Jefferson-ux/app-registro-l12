@@ -91,9 +91,7 @@ class EmployeeScheduleResource extends Resource
                 }
 
                 if (filled($endDate) && $endDate < $startDate) {
-                    $fail(traduct('validation.end_date_before_start_date') !== 'validation.end_date_before_start_date'
-                        ? traduct('validation.end_date_before_start_date')
-                        : 'La fecha de fin no puede ser anterior a la fecha de inicio.');
+                    $fail(traduct('validation.end_date_before_start_date'));
 
                     return;
                 }
@@ -122,7 +120,7 @@ class EmployeeScheduleResource extends Resource
                     ->exists();
 
                 if ($overlapExists) {
-                    $fail('Este empleado ya tiene un horario activo asignado que se solapa con el rango de fechas indicado.');
+                    $fail(traduct('validation.schedule_overlap'));
                 }
             };
         };
@@ -184,7 +182,8 @@ class EmployeeScheduleResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Asignacion')
+                Tabs::make()
+                    ->label(traductModel('employee_schedule'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct('sections.general'))

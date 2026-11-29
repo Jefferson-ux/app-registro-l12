@@ -143,7 +143,8 @@ class AttendanceIncidentResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Incidencia')
+                Tabs::make()
+                    ->label(traductModel('attendance_incident'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct('sections.general'))

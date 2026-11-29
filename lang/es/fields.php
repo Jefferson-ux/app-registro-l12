@@ -82,6 +82,14 @@ return [
     'expires_at' => 'Fecha de expiración',
     'renewed_at' => 'Fecha de renovación',
 
+    'from' => 'Desde',
+    'until' => 'Hasta',
+    'date_range' => 'Rango de fechas',
+    'today' => 'Hoy',
+    'yesterday' => 'Ayer',
+    'last_7_days' => 'Últimos 7 días',
+    'this_month' => 'Este mes',
+
     // ===== Finanzas / SaaS =====
     'price' => 'Precio',
     'amount' => 'Monto',
@@ -348,6 +356,31 @@ return [
     'short_check_out_time' => 'Salida',
     'short_check_in_tolerance' => 'Tol. Entrada',
     'short_check_out_tolerance' => 'Tol. Salida',
+
+    // ===== Filtros y ayudas de formularios =====
+    'map_location' => 'Ubicación en el mapa',
+    'code_prefix' => 'Prefijo de Código',
+    'code_prefix_helper' => 'Ej: DEV para Desarrollador, GER para Gerente.',
+    'document_ce' => 'Carné de extranjería',
+    'document_passport' => 'Pasaporte',
+    'document_other' => 'Otro',
+    'first_name_placeholder' => 'Ej. José',
+    'last_name_placeholder' => 'Ej. Pérez',
+    'name_helper' => 'Acepta tildes, ñ, espacios y guiones.',
+    'email_placeholder' => 'ejemplo@correo.com',
+    'work_email_placeholder' => 'ejemplo@empresa.com',
+    'phone_placeholder' => '+51 999 888 777',
+    'phone_helper' => 'Acepta +, espacios, guiones y paréntesis.',
+    'employee_code_helper' => 'Se genera automáticamente según el prefijo del cargo seleccionado.',
+    'employee_code_placeholder' => 'Ej: EMP-001',
+    'user_name_placeholder' => 'Nombre y apellidos',
+    'user_name_helper' => 'Nombre completo del usuario.',
+    'color_gray' => 'Gris',
+    'color_red' => 'Rojo',
+    'color_blue' => 'Azul',
+    'color_green' => 'Verde',
+    'color_amber' => 'Ámbar',
+    'color_indigo' => 'Índigo',
 
 
 ];

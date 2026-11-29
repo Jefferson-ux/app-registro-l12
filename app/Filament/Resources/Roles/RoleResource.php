@@ -95,7 +95,8 @@ class RoleResource extends Resource
                     ->columnSpanFull(),
 
 
-                Tabs::make('Permisos')
+                Tabs::make()
+                    ->label(traduct('fields.permissions'))
                     ->tabs(
                         Permission::all()
                             ->filter(fn($p) => in_array(explode(':', $p->name)[1] ?? '', static::allowedModels()))

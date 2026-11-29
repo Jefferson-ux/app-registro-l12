@@ -82,20 +82,21 @@ class EmployeeResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Formulario de Empleado')
+                Tabs::make()
+                    ->label(traductModel('employee'))
                     ->columnSpanFull()
                     ->tabs([
                         // PESTAÑA 1: Datos Personales y de Contacto
-                        Tabs\Tab::make('Datos Personales')
+                        Tabs\Tab::make(traduct('sections.personal_data'))
                             ->schema([
                                 Select::make('document_type')
-                                    ->label(__('fields.document_type'))
+                                    ->label(traduct('fields.document_type'))
                                     ->options([
                                         'dni'      => 'DNI',
                                         'ruc'      => 'RUC',
-                                        'ce'       => 'Carné de extranjería',
-                                        'passport' => 'Pasaporte',
-                                        'other'    => 'Otro',
+                                        'ce'       => traduct('fields.document_ce'),
+                                        'passport' => traduct('fields.document_passport'),
+                                        'other'    => traduct('fields.document_other'),
                                     ])
                                     ->live()
                                     ->required(fn(Get $get): bool => filled($get('document_number')))
@@ -103,7 +104,7 @@ class EmployeeResource extends Resource
 
                                 TextInput::make('document_number')
                                     ->trim()
-                                    ->label(__('fields.document_number'))
+                                    ->label(traduct('fields.document_number'))
                                     ->live(onBlur: true)
                                     ->required(fn(Get $get): bool => filled($get('document_type')))
                                     ->regex(fn(Get $get): string => match ($get('document_type')) {
@@ -120,14 +121,14 @@ class EmployeeResource extends Resource
                                     })
                                     ->default(null)
                                     ->dehydrateStateUsing(fn(?string $state) => filled($state) ? strtoupper($state) : null)
-                                    ->validationMessages(['regex' => 'El formato no corresponde al tipo de documento seleccionado.']),
+                                    ->validationMessages(['regex' => traduct('validation.document_format')]),
                                 TextInput::make('first_name')
                                     ->trim()
                                     ->required()
                                     ->maxLength(100)
                                     ->regex(Regex::PERSON_NAME)
-                                    ->placeholder('Ej. José')
-                                    ->helperText('Acepta tildes, ñ, espacios y guiones.')
+                                    ->placeholder(traduct('fields.first_name_placeholder'))
+                                    ->helperText(traduct('fields.name_helper'))
                                     ->autocomplete('given-name')
                                     ->autocapitalize('words')
                                     ->label(traduct("fields.first_name")),
@@ -136,8 +137,8 @@ class EmployeeResource extends Resource
                                     ->required()
                                     ->regex(Regex::PERSON_NAME)
                                     ->maxLength(100)
-                                    ->placeholder('Ej. Pérez')
-                                    ->helperText('Acepta tildes, ñ, espacios y guiones.')
+                                    ->placeholder(traduct('fields.last_name_placeholder'))
+                                    ->helperText(traduct('fields.name_helper'))
                                     ->autocomplete('family-name')
                                     ->autocapitalize('words')
                                     ->label(traduct("fields.last_name")),
@@ -146,7 +147,7 @@ class EmployeeResource extends Resource
                                     ->email()
                                     ->default(null)
                                     ->maxLength(150)
-                                    ->placeholder('ejemplo@correo.com')
+                                    ->placeholder(traduct('fields.email_placeholder'))
                                     ->autocomplete('email')
                                     ->label(traduct("fields.personal_email")),
                                 TextInput::make('work_email')
@@ -154,7 +155,7 @@ class EmployeeResource extends Resource
                                     ->email()
                                     ->default(null)
                                     ->maxLength(150)
-                                    ->placeholder('ejemplo@empresa.com')
+                                    ->placeholder(traduct('fields.work_email_placeholder'))
                                     ->autocomplete('email')
                                     ->label(traduct("fields.work_email")),
                                 TextInput::make('phone')
@@ -163,14 +164,14 @@ class EmployeeResource extends Resource
                                     ->regex(Regex::PHONE)
                                     ->default(null)
                                     ->maxLength(50)
-                                    ->placeholder('+51 999 888 777')
-                                    ->helperText('Acepta +, espacios, guiones y paréntesis.')
+                                    ->placeholder(traduct('fields.phone_placeholder'))
+                                    ->helperText(traduct('fields.phone_helper'))
                                     ->autocomplete('tel')
                                     ->label(traduct("fields.phone")),
                             ]),
 
                         // PESTAÑA 2: Organización
-                        Tabs\Tab::make('Organización')
+                        Tabs\Tab::make(traduct('sections.organization'))
                             ->schema([
                                 Select::make('user_id')
                                     ->relationship('user', 'name')
@@ -257,7 +258,7 @@ class EmployeeResource extends Resource
                                         }
                                     )
                                     ->dehydrated()
-                                    ->helperText('Se genera automáticamente según el prefijo del cargo seleccionado.')
+                                    ->helperText(traduct('fields.employee_code_helper'))
                                     ->label(traduct("fields.employee_code")),
                                 DatePicker::make('hire_date')
                                     ->displayFormat('d/m/Y')
@@ -284,7 +285,7 @@ class EmployeeResource extends Resource
                             ]),
 
                         // PESTAÑA 3: Adicional
-                        Tabs\Tab::make('Adicional')
+                        Tabs\Tab::make(traduct('sections.additional'))
                             ->schema([
                                 ViewField::make('face_payload')
                                     ->view('filament.forms.face-capture')
@@ -299,7 +300,8 @@ class EmployeeResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Empleado')
+                Tabs::make()
+                    ->label(traductModel('employee'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct("sections.personal_data"))
@@ -374,7 +376,7 @@ class EmployeeResource extends Resource
                             ->schema([
                                 TextEntry::make('no_active_schedule')
                                     ->hiddenLabel()
-                                    ->state('Sin horario activo actualmente')
+                                    ->state(traduct('empty.no_active_schedule'))
                                     ->visible(fn(Employee $record): bool => $record->activeWorkSchedule() === null),
 
                                 Group::make()

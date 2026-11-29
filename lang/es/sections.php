@@ -119,4 +119,6 @@ return [
     'location' => 'Ubicación',
     'resolution' => 'Resolución',
     'access' => 'Acceso',
+    'organization' => 'Organización',
+    'additional' => 'Adicional',
 ];

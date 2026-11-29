@@ -24,5 +24,7 @@ return [
     'resolved_at'        => 'Sin fecha de resolución',
     'resolution_notes'   => 'Sin notas de resolución',
     'email_verified_at' => 'Correo no verificado',
+    'label'             => 'Sin etiqueta',
+    'no_active_schedule' => 'Sin horario activo actualmente',
     'last_login_at'     => 'Sin inicio de sesión',
 ];

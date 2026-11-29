@@ -83,11 +83,11 @@ class PositionResource extends Resource
                     ->label(traduct("fields.description")),
                 TextInput::make('prefix')
                     ->trim()
-                    ->label('Prefijo de Código')
+                    ->label(traduct('fields.code_prefix'))
                     ->maxLength(25)
                     ->alphaDash()
                     ->extraInputAttributes(['style' => 'text-transform: uppercase'])
-                    ->helperText('Ej: DEV para Desarrollador, GER para Gerente.'),
+                    ->helperText(traduct('fields.code_prefix_helper')),
             ]);
     }
 
@@ -95,7 +95,8 @@ class PositionResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Cargo')
+                Tabs::make()
+                    ->label(traductModel('position'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct("sections.general"))

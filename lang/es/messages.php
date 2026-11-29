@@ -54,6 +54,11 @@ return [
         'search'   => 'Buscar por nombre o código...',
         'empty'    => 'No hay registros de asistencia hoy.',
     ],
+    'relative_time' => [
+        'seconds_ago' => 'hace :count segundo|hace :count segundos',
+        'minutes_ago' => 'hace :count minuto|hace :count minutos',
+        'hours_minutes_ago' => 'hace :hours h y :minutes m',
+    ],
     'welcome' => [
         'greeting'      => 'Bienvenido(a)',
         'logout'        => 'Cerrar sesión',

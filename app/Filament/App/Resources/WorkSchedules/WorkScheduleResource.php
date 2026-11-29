@@ -72,7 +72,8 @@ class WorkScheduleResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Tabs::make('schedule')
+            Tabs::make()
+                ->label(traductModel('work_schedule'))
                 ->columnSpanFull()
                 ->tabs([
                     Tab::make(traduct('sections.work_schedule.tab_general'))
@@ -117,7 +118,8 @@ class WorkScheduleResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Horario')
+                Tabs::make()
+                    ->label(traductModel('work_schedule'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct('sections.general'))

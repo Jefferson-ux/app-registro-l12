@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    'document_format' => 'The format does not match the selected document type.',
+    'end_date_before_start_date' => 'The end date cannot be earlier than the start date.',
+    'schedule_overlap' => 'This employee already has an active schedule that overlaps with the selected date range.',
+
     'accepted'               => 'The :attribute field must be accepted.',
     'accepted_if'            => 'The :attribute field must be accepted when :other is :value.',
     'active_url'             => 'The :attribute field must be a valid URL.',
