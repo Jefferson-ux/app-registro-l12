@@ -181,11 +181,13 @@ class RoleResource extends Resource
                     ])
                     ->schema([
                         TextInput::make('name')
+                            ->trim()
                             ->required()
                             ->label(traduct('fields.role_name'))
                             ->disabled(fn($record) => $record?->is_protected ?? false),
 
                         TextInput::make('label')
+                            ->trim()
                             ->label(traduct('fields.label'))
                             ->regex(Regex::PHRASE)
                             ->maxLength(255),
@@ -197,6 +199,7 @@ class RoleResource extends Resource
                             ->native(false),
 
                         TextInput::make('guard_name')
+                            ->trim()
                             ->readOnly()
                             ->hidden(fn($record) => $record?->is_protected ?? false)
                             ->label(traduct('fields.guard_name'))
@@ -219,6 +222,7 @@ class RoleResource extends Resource
                             ->dehydrated(false),
 
                         Textarea::make('description')
+                            ->trim()
                             ->label(traduct('fields.description'))
                             ->columnSpanFull(),
 

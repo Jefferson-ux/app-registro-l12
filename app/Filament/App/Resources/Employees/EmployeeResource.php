@@ -102,6 +102,7 @@ class EmployeeResource extends Resource
                                     ->afterStateUpdated(fn(Set $set) => $set('document_number', null)),
 
                                 TextInput::make('document_number')
+                                    ->trim()
                                     ->label(__('fields.document_number'))
                                     ->live(onBlur: true)
                                     ->required(fn(Get $get): bool => filled($get('document_type')))
@@ -121,26 +122,31 @@ class EmployeeResource extends Resource
                                     ->dehydrateStateUsing(fn(?string $state) => filled($state) ? strtoupper($state) : null)
                                     ->validationMessages(['regex' => 'El formato no corresponde al tipo de documento seleccionado.']),
                                 TextInput::make('first_name')
+                                    ->trim()
                                     ->required()
                                     ->maxLength(100)
                                     ->regex(Regex::PERSON_NAME)
                                     ->label(traduct("fields.first_name")),
                                 TextInput::make('last_name')
+                                    ->trim()
                                     ->required()
                                     ->regex(Regex::PERSON_NAME)
                                     ->maxLength(100)
                                     ->label(traduct("fields.last_name")),
                                 TextInput::make('personal_email')
+                                    ->trim()
                                     ->email()
                                     ->default(null)
                                     ->maxLength(150)
                                     ->label(traduct("fields.personal_email")),
                                 TextInput::make('work_email')
+                                    ->trim()
                                     ->email()
                                     ->default(null)
                                     ->maxLength(150)
                                     ->label(traduct("fields.work_email")),
                                 TextInput::make('phone')
+                                    ->trim()
                                     ->tel()
                                     ->regex(Regex::PHONE)
                                     ->default(null)
@@ -223,6 +229,7 @@ class EmployeeResource extends Resource
                                     ->preload()
                                     ->label(traduct("fields.supervisor")),
                                 TextInput::make('employee_code')
+                                    ->trim()
                                     ->required()
                                     ->maxLength(50)
                                     ->regex(Regex::CODE)

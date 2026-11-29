@@ -78,11 +78,13 @@ class WorkScheduleResource extends Resource
                     Tab::make(traduct('sections.work_schedule.tab_general'))
                         ->schema([
                             TextInput::make('name')
+                                ->trim()
                                 ->required()
                                 ->maxLength(150)
                                 ->regex(Regex::PHRASE)
                                 ->label(traduct('fields.schedule_name')),
                             Textarea::make('description')
+                                ->trim()
                                 ->default(null)
                                 ->label(traduct('fields.description')),
                         ]),

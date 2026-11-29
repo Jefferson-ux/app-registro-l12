@@ -57,6 +57,7 @@ class DeviceResource extends Resource
         return $schema
             ->components([
                 TextInput::make('name')
+                    ->trim()
                     ->required()
                     ->maxLength(255)
                     ->label(__('fields.name'))

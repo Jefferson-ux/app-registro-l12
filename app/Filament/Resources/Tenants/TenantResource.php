@@ -71,39 +71,46 @@ class TenantResource extends Resource
                 // Innecesario
                 //TextInput::make('uuid')->label('UUID')->required(),
                 TextInput::make('name')
+                    ->trim()
                     ->label('Tenant Name')
                     ->required()
                     ->regex(Regex::PHRASE)
                     ->maxLength(150)
                     ->label(traduct('fields.name')),
                 TextInput::make('business_name')
+                    ->trim()
                     ->label(traduct('fields.business_name'))
                     ->default(null)
                     ->regex(Regex::PHRASE)
                     ->maxLength(200),
                 TextInput::make('tax_id')
+                    ->trim()
                     ->label(traduct('fields.tax_id'))
                     ->default(null)
                     ->regex(Regex::GENERAL_TAX_ID)
                     ->maxLength(50),
                 TextInput::make('email')
+                    ->trim()
                     ->label(traduct('fields.email'))
                     ->email()
                     ->maxLength(150)
                     ->default(null)
                     ->unique(ignoreRecord: true),
                 TextInput::make('phone')
+                    ->trim()
                     ->label(traduct('fields.phone'))
                     ->tel()
                     ->regex(Regex::PHONE)
                     ->maxLength(50)
                     ->default(null),
                 TextInput::make('country')
+                    ->trim()
                     ->label(traduct('fields.country'))
                     ->maxLength(100)
                     ->readOnly() // TODO bloqueado por el momento
                     ->default('Perú'),
                 TextInput::make('timezone')
+                    ->trim()
                     ->label(traduct('fields.timezone'))
                     ->maxLength(100)
                     ->default('America/Lima')

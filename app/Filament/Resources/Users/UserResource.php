@@ -70,11 +70,13 @@ class UserResource extends Resource
                     ->default(null)
                     ->nullable(),
                 TextInput::make('name')
+                    ->trim()
                     ->label(traduct('fields.name'))
                     ->maxLength(150)
                     ->regex(Regex::PERSON_NAME)
                     ->required(),
                 TextInput::make('email')
+                    ->trim()
                     ->label(traduct('fields.email'))
                     ->email()
                     ->maxLength(150)

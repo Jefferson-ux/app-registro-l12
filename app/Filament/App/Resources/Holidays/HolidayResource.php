@@ -64,6 +64,7 @@ class HolidayResource extends Resource
                     ->default(null)
                     ->label(traduct('fields.branch')),
                 TextInput::make('name')
+                    ->trim()
                     ->required()
                     ->maxValue(150)
                     ->regex(Regex::PHRASE)

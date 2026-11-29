@@ -106,6 +106,7 @@ class AttendanceIncidentResource extends Resource
                     ->displayFormat('d/m/Y')
                     ->native(false),
                 Textarea::make('description')
+                    ->trim()
                     ->default(null)
                     ->columnSpanFull()
                     ->label(traduct("fields.description")),
@@ -131,6 +132,7 @@ class AttendanceIncidentResource extends Resource
                     ->displayFormat('d/m/Y')
                     ->native(false),
                 Textarea::make('resolution_notes')
+                    ->trim()
                     ->default(null)
                     ->columnSpanFull()
                     ->label(traduct("fields.resolution_notes")),

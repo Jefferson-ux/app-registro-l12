@@ -74,6 +74,7 @@ class BranchResource extends Resource
             ->components([
                 // --- FILA 1: Proporción 1:2 ---
                 TextInput::make('name')
+                    ->trim()
                     ->required()
                     ->maxLength(150)
                     ->regex(Regex::PHRASE)
@@ -81,6 +82,7 @@ class BranchResource extends Resource
                     ->label(traduct("fields.branch_name")),
 
                 TextInput::make('address')
+                    ->trim()
                     ->default(null)
                     ->maxLength(255)
                     ->regex(Regex::PHRASE)

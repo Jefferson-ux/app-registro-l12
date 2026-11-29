@@ -69,6 +69,7 @@ class DepartmentResource extends Resource
         return $schema
             ->components([
                 TextInput::make('name')
+                    ->trim()
                     ->required()
                     ->maxLength(150)
                     ->regex(Regex::PHRASE)
@@ -78,6 +79,7 @@ class DepartmentResource extends Resource
                     ->default(null)
                     ->label(traduct("fields.parent_department")),
                 Textarea::make('description')
+                    ->trim()
                     ->default(null)
                     ->columnSpanFull()
                     ->label(traduct("fields.description")),

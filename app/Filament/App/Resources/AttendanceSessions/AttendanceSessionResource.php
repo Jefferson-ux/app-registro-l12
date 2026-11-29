@@ -332,6 +332,7 @@ class AttendanceSessionResource extends Resource
                 Filter::make('employee_code_filter')
                     ->schema([
                         TextInput::make('employee_code')
+                            ->trim()
                             ->label(traduct('fields.employee'))
                             ->placeholder('Ej: EMP-001')
                     ])

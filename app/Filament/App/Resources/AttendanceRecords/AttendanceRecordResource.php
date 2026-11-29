@@ -119,18 +119,21 @@ class AttendanceRecordResource extends Resource
                     ->disabled(fn(string $operation): bool => $operation === 'edit')
                     ->dehydrated(fn(string $operation): bool => $operation !== 'edit'),
                 TextInput::make('ip_address')
+                    ->trim()
                     ->default(null)
                     ->maxValue(45)
                     ->label(traduct('fields.ip_address'))
                     ->disabled(fn(string $operation): bool => $operation === 'edit')
                     ->dehydrated(fn(string $operation): bool => $operation !== 'edit'),
                 TextInput::make('device_identifier')
+                    ->trim()
                     ->default(null)
                     ->maxValue(255)
                     ->label(traduct('fields.device_identifier'))
                     ->disabled(fn(string $operation): bool => $operation === 'edit')
                     ->dehydrated(fn(string $operation): bool => $operation !== 'edit'),
                 Textarea::make('notes')
+                    ->trim()
                     ->default(null)
                     ->columnSpanFull()
                     ->maxLength(65535)

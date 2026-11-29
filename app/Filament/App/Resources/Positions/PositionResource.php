@@ -70,16 +70,19 @@ class PositionResource extends Resource
                     ->default(null)
                     ->label(traduct("fields.department")),
                 TextInput::make('name')
+                    ->trim()
                     ->required()
                     ->regex(Regex::PHRASE)
                     ->maxLength(150)
                     ->label(traduct("fields.position_name")),
                 Textarea::make('description')
+                    ->trim()
                     ->default(null)
                     ->columnSpanFull()
                     ->maxLength(65535)
                     ->label(traduct("fields.description")),
                 TextInput::make('prefix')
+                    ->trim()
                     ->label('Prefijo de Código')
                     ->maxLength(25)
                     ->alphaDash()

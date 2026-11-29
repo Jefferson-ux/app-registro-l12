@@ -71,8 +71,10 @@ class RoleResource extends Resource
                     ->schema([
 
                         TextInput::make('name')
+                            ->trim()
                             ->required(),
                         TextInput::make('guard_name')
+                            ->trim()
                             ->default('web')
                             ->required(),
 
