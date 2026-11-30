@@ -3,6 +3,10 @@
 namespace App\Filament\App\Resources\WorkSchedules;
 
 use App\Filament\App\Resources\WorkSchedules\Pages\ManageWorkSchedules;
+use App\Filament\App\Resources\WorkSchedules\Schemas\FixedScheduleForm;
+use App\Filament\App\Resources\WorkSchedules\Schemas\FixedScheduleInfolist;
+use App\Filament\App\Resources\WorkSchedules\Schemas\FlexibleScheduleForm;
+use App\Filament\App\Resources\WorkSchedules\Schemas\FlexibleScheduleInfolist;
 use App\Models\WorkSchedule;
 use App\Traits\ScopesTenantResource;
 use BackedEnum;
@@ -34,6 +38,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\utils\Regex;
+use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 
@@ -66,37 +71,55 @@ class WorkScheduleResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema
-            ->components([
-                TextInput::make('name')
-                    ->required()
-                    ->maxLength(150)
-                    ->regex(Regex::PHRASE)
-                    ->label(traduct("fields.schedule_name")),
-                Textarea::make('description')
-                    ->default(null)
-                    ->columnSpanFull()
-                    ->label(traduct("fields.description")),
-                Select::make('schedule_type')
-                    ->options([
-                        'fixed' => traduct('fields.schedule_fixed'),
-                        'flexible' => traduct('fields.schedule_flexible'),
-                        'rotating' => traduct('fields.schedule_rotating'),
-                    ])
-                    ->default('fixed')
-                    ->required()
-                    ->label(traduct("fields.schedule_type")),
-                Toggle::make('status')
-                    ->required()
-                    ->label(traduct("fields.status")),
-            ]);
+        return $schema->components([
+            Tabs::make()
+                ->label(traductModel('work_schedule'))
+                ->columnSpanFull()
+                ->tabs([
+                    Tab::make(traduct('sections.work_schedule.tab_general'))
+                        ->schema([
+                            TextInput::make('name')
+                                ->trim()
+                                ->required()
+                                ->maxLength(150)
+                                ->regex(Regex::PHRASE)
+                                ->label(traduct('fields.schedule_name')),
+                            Textarea::make('description')
+                                ->trim()
+                                ->default(null)
+                                ->label(traduct('fields.description')),
+                        ]),
+
+                    Tab::make(traduct('sections.work_schedule.tab_schedule'))
+                        ->schema([
+                            Select::make('schedule_type')
+                                ->options([
+                                    'fixed'    => traduct('fields.schedule_fixed'),
+                                    'flexible' => traduct('fields.schedule_flexible'),
+                                    'rotating' => traduct('fields.schedule_rotating'),
+                                ])
+                                ->default('fixed')
+                                ->required()
+                                ->live()
+                                ->label(traduct('fields.schedule_type')),
+
+                            FixedScheduleForm::make(),
+
+                            FlexibleScheduleForm::make(),
+
+                            // Más adelante:
+                            // RotatingScheduleForm::make(),
+                        ]),
+                ]),
+        ]);
     }
 
     public static function infolist(Schema $schema): Schema
     {
         return $schema
             ->components([
-                Tabs::make('Horario')
+                Tabs::make()
+                    ->label(traductModel('work_schedule'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct('sections.general'))
@@ -119,28 +142,38 @@ class WorkScheduleResource extends Resource
                                         default    => 'gray',
                                     })
                                     ->label(traduct('fields.schedule_type')),
-                                IconEntry::make('status')
-                                    ->boolean()
-                                    ->label(traduct('fields.status')),
                                 TextEntry::make('description')
                                     ->placeholder(__('empty.description'))
                                     ->label(traduct('fields.description'))
                                     ->columnSpanFull(),
                             ]),
 
+                        Tab::make(traduct('sections.work_schedule.tab_schedule'))
+                            ->icon(Heroicon::OutlinedClock)
+                            ->columns(1)
+                            ->schema([
+                                FixedScheduleInfolist::make(),
+                                FlexibleScheduleInfolist::make(),
+
+                                TextEntry::make('schedule_type_notice')
+                                    ->label(traduct('fields.schedule_type'))
+                                    ->visible(fn(WorkSchedule $record): bool => $record->schedule_type === 'rotating')
+                                    ->state(fn(): string => traduct('fields.schedule_rotating')),
+                            ]),
+
                         Tab::make(traduct('sections.audit'))
                             ->icon(Heroicon::OutlinedClock)
                             ->schema([
                                 TextEntry::make('created_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->placeholder(__('empty.generic'))
                                     ->label(traduct('fields.created_at')),
                                 TextEntry::make('updated_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->placeholder(__('empty.generic'))
                                     ->label(traduct('fields.updated_at')),
                                 TextEntry::make('deleted_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->visible(fn(WorkSchedule $record): bool => $record->trashed())
                                     ->label(traduct('fields.deleted_at')),
                             ]),
@@ -172,21 +205,18 @@ class WorkScheduleResource extends Resource
                         default => 'gray',
                     })
                     ->label(traduct('fields.schedule_type')),
-                IconColumn::make('status')
-                    ->boolean()
-                    ->label(traduct('fields.status')),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label(traduct('fields.created_at')),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label(traduct('fields.updated_at')),
                 TextColumn::make('deleted_at')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label(traduct('fields.deleted_at')),

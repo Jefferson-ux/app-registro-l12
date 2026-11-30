@@ -30,6 +30,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 use Illuminate\Support\Str;
 use App\utils\Regex;
 
@@ -44,7 +45,7 @@ class RoleResource extends Resource
     protected static ?string $recordTitleAttribute = 'name';
     public static bool $shouldRegisterGlobalSearch = false;
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     public static function getNavigationGroup(): ?string
     {
@@ -101,6 +102,73 @@ class RoleResource extends Resource
         ];
     }
 
+    public static function permissionGroups(): \Illuminate\Support\Collection
+    {
+        return Permission::query()
+            ->where('guard_name', 'web')
+            ->get()
+            ->filter(fn(Permission $permission) => in_array(
+                explode(':', $permission->name)[1] ?? '',
+                static::allowedModels(),
+                true
+            ))
+            ->groupBy(fn(Permission $permission) => explode(':', $permission->name)[1] ?? traduct('permissions.others'))
+            ->sortBy(function ($group, $resourceName) {
+                $index = array_search($resourceName, static::allowedModels(), true);
+
+                return $index !== false ? $index : 999;
+            });
+    }
+
+    public static function permissionFormState(Role $role): array
+    {
+        $selectedIds = $role->permissions->modelKeys();
+        $groups = static::permissionGroups();
+        $state = [];
+
+        foreach ($groups as $resourceName => $permissions) {
+            $permissionIds = $permissions->modelKeys();
+            $selectedForResource = array_values(array_intersect($permissionIds, $selectedIds));
+
+            $state["permissions_{$resourceName}"] = $selectedForResource;
+            $state["select_all_{$resourceName}"] = count($permissionIds) > 0
+                && count($selectedForResource) === count($permissionIds);
+        }
+
+        $allPermissionIds = $groups->flatten(1)->pluck('id')->all();
+        $selectedAllowedIds = array_values(array_intersect($allPermissionIds, $selectedIds));
+        $state['select_all_global'] = count($allPermissionIds) > 0
+            && count($selectedAllowedIds) === count($allPermissionIds);
+
+        return $state;
+    }
+
+    public static function syncPermissionsFromForm(Role $role, array $data): void
+    {
+        if ($role->is_protected) {
+            return;
+        }
+
+        $selectedIds = collect($data)
+            ->filter(fn($value, $key) => str_starts_with($key, 'permissions_'))
+            ->flatten()
+            ->filter(fn($id) => is_numeric($id))
+            ->unique()
+            ->values();
+
+        $allowedIds = static::permissionGroups()
+            ->flatten(1)
+            ->pluck('id')
+            ->all();
+
+        $permissions = Permission::query()
+            ->where('guard_name', $role->guard_name)
+            ->whereIn('id', $selectedIds->intersect($allowedIds))
+            ->get();
+
+        $role->syncPermissions($permissions);
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
@@ -113,11 +181,13 @@ class RoleResource extends Resource
                     ])
                     ->schema([
                         TextInput::make('name')
+                            ->trim()
                             ->required()
                             ->label(traduct('fields.role_name'))
                             ->disabled(fn($record) => $record?->is_protected ?? false),
 
                         TextInput::make('label')
+                            ->trim()
                             ->label(traduct('fields.label'))
                             ->regex(Regex::PHRASE)
                             ->maxLength(255),
@@ -129,6 +199,7 @@ class RoleResource extends Resource
                             ->native(false),
 
                         TextInput::make('guard_name')
+                            ->trim()
                             ->readOnly()
                             ->hidden(fn($record) => $record?->is_protected ?? false)
                             ->label(traduct('fields.guard_name'))
@@ -143,25 +214,15 @@ class RoleResource extends Resource
                             ->inline(false)
                             ->live()
                             ->afterStateUpdated(function ($state, callable $set) {
-                                // Obtenemos los modelos permitidos
-                                $allowedModels = static::allowedModels();
-
-                                // 1. Agrupamos los permisos igual que en las pestañas
-                                $groupedPermissions = Permission::all()
-                                    ->filter(fn($p) => in_array(explode(':', $p->name)[1] ?? '', $allowedModels))
-                                    ->groupBy(fn($p) => explode(':', $p->name)[1] ?? traduct('permissions.others'));
-
-                                foreach ($groupedPermissions as $resourceName => $group) {
-                                    // Activa/Desactiva el Toggle individual de cada pestaña ("Dar todo" del recurso)
+                                foreach (static::permissionGroups() as $resourceName => $group) {
                                     $set("select_all_{$resourceName}", $state);
-
-                                    // Marca/Desmarca todos los CheckboxList de esa pestaña
                                     $set("permissions_{$resourceName}", $state ? $group->pluck('id')->toArray() : []);
                                 }
                             })
                             ->dehydrated(false),
 
                         Textarea::make('description')
+                            ->trim()
                             ->label(traduct('fields.description'))
                             ->columnSpanFull(),
 
@@ -169,16 +230,11 @@ class RoleResource extends Resource
                     ->columnSpanFull(),
 
 
-                Tabs::make(traduct('fields.permissions'))
+                Tabs::make()
+                    ->label(traduct('fields.permissions'))
                     ->hidden(fn($record) => $record?->is_protected ?? false)
                     ->tabs(
-                        Permission::all()
-                            ->filter(fn($p) => in_array(explode(':', $p->name)[1] ?? '', static::allowedModels()))
-                            ->groupBy(fn($p) => explode(':', $p->name)[1] ?? traduct('permissions.others'))
-                            ->sortBy(function ($group, $resourceName) {
-                                $index = array_search($resourceName, static::allowedModels());
-                                return $index !== false ? $index : 999;
-                            })
+                        static::permissionGroups()
                             ->map(function ($group, $resourceName) {
                                 $tabTitle = traductModel(Str::snake($resourceName));
                                 return Tab::make($resourceName)
@@ -251,7 +307,8 @@ class RoleResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Rol')
+                Tabs::make()
+                    ->label(traductModel('role'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct('sections.general'))
@@ -276,11 +333,11 @@ class RoleResource extends Resource
                             ->icon(Heroicon::OutlinedClock)
                             ->schema([
                                 TextEntry::make('created_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->placeholder(__('empty.generic'))
                                     ->label(traduct('fields.created_at')),
                                 TextEntry::make('updated_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->placeholder(__('empty.generic'))
                                     ->label(traduct('fields.updated_at')),
                             ]),
@@ -303,16 +360,20 @@ class RoleResource extends Resource
                     ->weight('bold')
                     ->searchable(),
                 TextColumn::make('label')
-                    ->placeholder('sin etiqueta')
+                    ->placeholder(traduct('empty.label'))
+                    ->label(traduct('fields.label'))
                     ->searchable(),
                 TextColumn::make('guard_name')
+                    ->label(traduct('fields.guard_name'))
                     ->searchable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label(traduct('fields.created_at'))
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label(traduct('fields.updated_at'))
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
@@ -322,7 +383,13 @@ class RoleResource extends Resource
             ])
             ->recordActions([
                 ViewAction::make(),
-                EditAction::make(),
+                EditAction::make()
+                    ->mutateRecordDataUsing(function (array $data, Role $record): array {
+                        return array_merge($data, static::permissionFormState($record));
+                    })
+                    ->after(function (Role $record, array $data): void {
+                        static::syncPermissionsFromForm($record, $data);
+                    }),
                 DeleteAction::make()
                     ->label(__('actions.delete'))
                     ->modalHeading(__('modals.force_delete.heading'))

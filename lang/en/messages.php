@@ -49,6 +49,11 @@ return [
         'search'   => 'Search by name or code...',
         'empty'    => 'No attendance records today.',
     ],
+    'relative_time' => [
+        'seconds_ago' => ':count second ago|:count seconds ago',
+        'minutes_ago' => ':count minute ago|:count minutes ago',
+        'hours_minutes_ago' => ':hours h :minutes m ago',
+    ],
     'welcome' => [
         'greeting'      => 'Welcome',
         'logout'        => 'Sign out',

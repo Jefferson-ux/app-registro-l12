@@ -69,6 +69,7 @@ class DepartmentResource extends Resource
         return $schema
             ->components([
                 TextInput::make('name')
+                    ->trim()
                     ->required()
                     ->maxLength(150)
                     ->regex(Regex::PHRASE)
@@ -78,12 +79,10 @@ class DepartmentResource extends Resource
                     ->default(null)
                     ->label(traduct("fields.parent_department")),
                 Textarea::make('description')
+                    ->trim()
                     ->default(null)
                     ->columnSpanFull()
                     ->label(traduct("fields.description")),
-                Toggle::make('status')
-                    ->required()
-                    ->label(traduct("fields.status")),
             ]);
     }
 
@@ -91,7 +90,8 @@ class DepartmentResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Departamento')
+                Tabs::make()
+                    ->label(traductModel('department'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct("sections.general"))
@@ -105,9 +105,6 @@ class DepartmentResource extends Resource
                                 TextEntry::make('parent.department_name')
                                     ->placeholder(__('empty.parent_department'))
                                     ->label(traduct("fields.parent_department")),
-                                IconEntry::make('status')
-                                    ->boolean()
-                                    ->label(traduct("fields.status")),
                                 TextEntry::make('description')
                                     ->placeholder(__('empty.description'))
                                     ->label(traduct("fields.description"))
@@ -119,15 +116,15 @@ class DepartmentResource extends Resource
                             ->columns(3)
                             ->schema([
                                 TextEntry::make('created_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->placeholder(__('empty.generic'))
                                     ->label(traduct("fields.created_at")),
                                 TextEntry::make('updated_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->placeholder(__('empty.generic'))
                                     ->label(traduct("fields.updated_at")),
                                 TextEntry::make('deleted_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->visible(fn(Department $record): bool => $record->trashed())
                                     ->label(traduct("fields.deleted_at")),
                             ]),
@@ -147,21 +144,18 @@ class DepartmentResource extends Resource
                     ->searchable()
                     ->placeholder(__('messages.empty_value'))
                     ->label(traduct("fields.parent_department")),
-                IconColumn::make('status')
-                    ->boolean()
-                    ->label(traduct("fields.status")),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label(traduct("fields.created_at")),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label(traduct("fields.updated_at")),
                 TextColumn::make('deleted_at')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label(traduct("fields.deleted_at")),

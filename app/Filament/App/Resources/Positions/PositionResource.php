@@ -44,7 +44,7 @@ class PositionResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 3;
 
     public static function getNavigationGroup(): ?string
     {
@@ -70,24 +70,24 @@ class PositionResource extends Resource
                     ->default(null)
                     ->label(traduct("fields.department")),
                 TextInput::make('name')
+                    ->trim()
                     ->required()
                     ->regex(Regex::PHRASE)
                     ->maxLength(150)
                     ->label(traduct("fields.position_name")),
                 Textarea::make('description')
+                    ->trim()
                     ->default(null)
                     ->columnSpanFull()
                     ->maxLength(65535)
                     ->label(traduct("fields.description")),
                 TextInput::make('prefix')
-                    ->label('Prefijo de Código')
+                    ->trim()
+                    ->label(traduct('fields.code_prefix'))
                     ->maxLength(25)
                     ->alphaDash()
                     ->extraInputAttributes(['style' => 'text-transform: uppercase'])
-                    ->helperText('Ej: DEV para Desarrollador, GER para Gerente.'),
-                Toggle::make('status')
-                    ->required()
-                    ->label(traduct("fields.status")),
+                    ->helperText(traduct('fields.code_prefix_helper')),
             ]);
     }
 
@@ -95,7 +95,8 @@ class PositionResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Cargo')
+                Tabs::make()
+                    ->label(traductModel('position'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct("sections.general"))
@@ -106,9 +107,6 @@ class PositionResource extends Resource
                                 TextEntry::make('department.name')
                                     ->placeholder(__('empty.department'))
                                     ->label(traduct("fields.department")),
-                                IconEntry::make('status')
-                                    ->boolean()
-                                    ->label(traduct("fields.status")),
                                 TextEntry::make('description')
                                     ->placeholder(__('empty.description'))
                                     ->label(traduct("fields.description"))
@@ -119,15 +117,15 @@ class PositionResource extends Resource
                             ->icon(Heroicon::OutlinedClock)
                             ->schema([
                                 TextEntry::make('created_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->placeholder(__('empty.generic'))
                                     ->label(traduct("fields.created_at")),
                                 TextEntry::make('updated_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->placeholder(__('empty.generic'))
                                     ->label(traduct("fields.updated_at")),
                                 TextEntry::make('deleted_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->visible(fn(Position $record): bool => $record->trashed())
                                     ->label(traduct("fields.deleted_at")),
                             ]),
@@ -146,26 +144,24 @@ class PositionResource extends Resource
                 TextColumn::make('name')
                     ->searchable()
                     ->label(traduct("fields.position_name")),
-                IconColumn::make('status')
-                    ->boolean()
-                    ->label(traduct("fields.status")),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label(traduct("fields.created_at")),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label(traduct("fields.updated_at")),
                 TextColumn::make('deleted_at')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label(traduct("fields.deleted_at")),
             ])
             ->stackedOnMobile()
+            ->recordClasses(fn(Position $record) => $record->trashed() ? 'is-trashed' : null)
             ->filters([
                 TrashedFilter::make()
                     ->native(false),

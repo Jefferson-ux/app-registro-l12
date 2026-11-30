@@ -71,8 +71,10 @@ class RoleResource extends Resource
                     ->schema([
 
                         TextInput::make('name')
+                            ->trim()
                             ->required(),
                         TextInput::make('guard_name')
+                            ->trim()
                             ->default('web')
                             ->required(),
 
@@ -93,7 +95,8 @@ class RoleResource extends Resource
                     ->columnSpanFull(),
 
 
-                Tabs::make('Permisos')
+                Tabs::make()
+                    ->label(traduct('fields.permissions'))
                     ->tabs(
                         Permission::all()
                             ->filter(fn($p) => in_array(explode(':', $p->name)[1] ?? '', static::allowedModels()))

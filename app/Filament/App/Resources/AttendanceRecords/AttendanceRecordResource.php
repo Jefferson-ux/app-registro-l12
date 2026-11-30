@@ -92,13 +92,9 @@ class AttendanceRecordResource extends Resource
                     ->dehydrated(fn(string $operation): bool => $operation !== 'edit'),
                 Select::make('method')
                     ->options([
-                        'web' => traductShort('status.method.web'),
-                        'mobile' => traductShort('status.method.mobile'),
-                        'kiosk' => traductShort('status.method.kiosk'),
-                        'qr' => traductShort('status.method.qr'),
                         'manual' => traductShort('status.method.manual'),
-                        'biometric' => traductShort('status.method.biometric'),
-                        'api' => traductShort('status.method.api'),
+                        'qr' => traductShort('status.method.qr'),
+                        'facial' => traductShort('status.method.facial'),
                     ])
                     ->required()
                     ->label(traduct('fields.method'))
@@ -123,18 +119,21 @@ class AttendanceRecordResource extends Resource
                     ->disabled(fn(string $operation): bool => $operation === 'edit')
                     ->dehydrated(fn(string $operation): bool => $operation !== 'edit'),
                 TextInput::make('ip_address')
+                    ->trim()
                     ->default(null)
                     ->maxValue(45)
                     ->label(traduct('fields.ip_address'))
                     ->disabled(fn(string $operation): bool => $operation === 'edit')
                     ->dehydrated(fn(string $operation): bool => $operation !== 'edit'),
                 TextInput::make('device_identifier')
+                    ->trim()
                     ->default(null)
                     ->maxValue(255)
                     ->label(traduct('fields.device_identifier'))
                     ->disabled(fn(string $operation): bool => $operation === 'edit')
                     ->dehydrated(fn(string $operation): bool => $operation !== 'edit'),
                 Textarea::make('notes')
+                    ->trim()
                     ->default(null)
                     ->columnSpanFull()
                     ->maxLength(65535)
@@ -146,15 +145,36 @@ class AttendanceRecordResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Marcacion')
+                Tabs::make()
+                    ->label(traductModel('attendance_record'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct('sections.general'))
                             ->icon(Heroicon::OutlinedClipboardDocumentCheck)
                             ->schema([
-                                TextEntry::make('employee.id')
+                                TextEntry::make('employee.full_name')
+                                    ->state(function ($record): string {
+                                        $employee = $record->employee;
+                                        if (! $employee) {
+                                            return '—';
+                                        }
+                                        $lastName = trim($employee->last_name ?? '');
+                                        $firstName = trim($employee->first_name ?? '');
+                                        if ($lastName && $firstName) {
+                                            return "{$lastName}, {$firstName}";
+                                        }
+                                        return $lastName ?: ($firstName ?: '—');
+                                    })
                                     ->placeholder(__('empty.employee'))
                                     ->label(traduct('fields.employee')),
+                                TextEntry::make('employee.employee_code')
+                                    ->state(fn($record): string => filled($record->employee?->employee_code)
+                                        ? $record->employee->employee_code
+                                        : '—')
+                                    ->placeholder(__('empty.employee'))
+                                    ->label(traduct('fields.employee_code')),
+
+
                                 TextEntry::make('branch.name')
                                     ->placeholder(__('empty.branch'))
                                     ->label(traduct('fields.branch')),
@@ -175,7 +195,7 @@ class AttendanceRecordResource extends Resource
                                         default                    => 'gray',
                                     }),
                                 TextEntry::make('recorded_at')
-                                    ->dateTime()
+                                    ->dateTime('l d/m/Y H:i')
                                     ->placeholder(__('empty.generic'))
                                     ->label(traduct('fields.recorded_at')),
                                 TextEntry::make('notes')
@@ -191,21 +211,16 @@ class AttendanceRecordResource extends Resource
                                     ->label(traduct('fields.method'))
                                     ->badge()
                                     ->formatStateUsing(fn(string $state): string => match ($state) {
-                                        'web'       => traductShort('status.method.web'),
-                                        'mobile'    => traductShort('status.method.mobile'),
-                                        'kiosk'     => traductShort('status.method.kiosk'),
-                                        'qr'        => traductShort('status.method.qr'),
-                                        'manual'    => traductShort('status.method.manual'),
-                                        'biometric' => traductShort('status.method.biometric'),
-                                        'api'       => traductShort('status.method.api'),
+                                        'manual' => traductShort('status.method.manual'),
+                                        'qr' => traductShort('status.method.qr'),
+                                        'facial' => traductShort('status.method.facial'),
                                         default     => $state,
                                     })
                                     ->color(fn(string $state): string => match ($state) {
-                                        'web', 'mobile'    => 'info',
-                                        'kiosk', 'qr'      => 'gray',
-                                        'manual'           => 'warning',
-                                        'biometric', 'api' => 'success',
-                                        default            => 'gray',
+                                        'manual' => 'warning',
+                                        'qr' => 'gray',
+                                        'facial' => 'success',
+                                        default => 'gray',
                                     }),
                                 TextEntry::make('device_identifier')
                                     ->placeholder(__('empty.device'))
@@ -219,11 +234,9 @@ class AttendanceRecordResource extends Resource
                             ->icon(Heroicon::OutlinedMapPin)
                             ->schema([
                                 TextEntry::make('latitude')
-                                    ->numeric()
                                     ->placeholder(__('empty.coordinate'))
                                     ->label(traduct('fields.latitude')),
                                 TextEntry::make('longitude')
-                                    ->numeric()
                                     ->placeholder(__('empty.coordinate'))
                                     ->label(traduct('fields.longitude')),
                             ]),
@@ -232,11 +245,11 @@ class AttendanceRecordResource extends Resource
                             ->icon(Heroicon::OutlinedShieldCheck)
                             ->schema([
                                 TextEntry::make('created_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->placeholder(__('empty.generic'))
                                     ->label(traduct('fields.created_at')),
                                 TextEntry::make('updated_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->placeholder(__('empty.generic'))
                                     ->label(traduct('fields.updated_at')),
                             ]),
@@ -251,7 +264,7 @@ class AttendanceRecordResource extends Resource
             ->columns([
                 TextColumn::make('employee_full_name')
                     ->label(traduct('fields.employee'))
-                    ->state(fn($record) => trim(($record->employee?->first_name ?? '') . ' ' . ($record->employee?->last_name ?? '')))
+                    ->state(fn($record) => trim(($record->employee?->first_name ?? '') . ' ' . ($record->employee?->last_name ?? '') . ' - ' . ($record->employee?->employee_code ?? '')))
                     ->searchable(query: function (Builder $query, string $search): Builder {
                         return $query->whereHas('employee', function (Builder $q) use ($search) {
                             $q->where('first_name', 'like', "%{$search}%")
@@ -276,7 +289,7 @@ class AttendanceRecordResource extends Resource
                     }),
                 TextColumn::make('recorded_at')
                     ->label(traduct('fields.recorded_at'))
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable(),
                 TextColumn::make('branch.name')
                     ->label(traduct('fields.branch'))
@@ -286,36 +299,30 @@ class AttendanceRecordResource extends Resource
                     ->label(traduct('fields.method'))
                     ->badge()
                     ->formatStateUsing(fn(string $state): string => match ($state) {
-                        'web' => traductShort('status.method.web'),
-                        'mobile' => traductShort('status.method.mobile'),
-                        'kiosk' => traductShort('status.method.kiosk'),
-                        'qr' => traductShort('status.method.qr'),
                         'manual' => traductShort('status.method.manual'),
-                        'biometric' => traductShort('status.method.biometric'),
-                        'api' => traductShort('status.method.api'),
+                        'qr' => traductShort('status.method.qr'),
+                        'facial' => traductShort('status.method.facial'),
                         default => $state,
                     })
                     ->color(fn(string $state): string => match ($state) {
-                        'web', 'mobile' => 'info',
-                        'kiosk', 'qr' => 'gray',
                         'manual' => 'warning',
-                        'biometric', 'api' => 'success',
+                        'qr' => 'gray',
+                        'facial' => 'success',
                         default => 'gray',
                     })
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('latitude')
                     ->label(traduct('fields.latitude'))
-                    ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('longitude')
                     ->label(traduct('fields.longitude'))
-                    ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('ip_address')
                     ->label(traduct('fields.ip_address'))
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('device_identifier')
                     ->label(traduct('fields.device_identifier'))
                     ->searchable()
@@ -323,12 +330,12 @@ class AttendanceRecordResource extends Resource
 
                 TextColumn::make('created_at')
                     ->label(traduct('fields.created_at'))
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
                     ->label(traduct('fields.updated_at'))
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
 

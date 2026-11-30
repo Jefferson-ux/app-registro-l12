@@ -50,12 +50,12 @@
                 }
             </style>
 
-            <h3 class="custom-legend-title">Leyenda:</h3>
+            <h3 class="custom-legend-title">{{ traduct('widgets.employee_legend.title') }}</h3>
             
             <ul class="custom-legend-list">
                 <li class="custom-legend-item">
                     <span class="custom-legend-indicator indicator-deleted"></span>
-                    <span>Si la fila está apagada es Empleado Inactivo (Soft Deleted)</span>
+                    <span>{{ traduct('widgets.employee_legend.deleted') }}</span>
                 </li>
             </ul>
         </div>

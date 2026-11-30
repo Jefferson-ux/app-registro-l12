@@ -33,8 +33,10 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\utils\Regex;
+use Dotswan\MapPicker\Fields\Map;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Set;
 
 class BranchResource extends Resource
 {
@@ -68,39 +70,88 @@ class BranchResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema
+            ->columns(3) // Cuadrícula base de 3 columnas para alinear ambas filas
             ->components([
+                // --- FILA 1: Proporción 1:2 ---
                 TextInput::make('name')
+                    ->trim()
                     ->required()
                     ->maxLength(150)
                     ->regex(Regex::PHRASE)
+                    ->columnSpan(1) // 1 parte de 3
                     ->label(traduct("fields.branch_name")),
+
                 TextInput::make('address')
+                    ->trim()
                     ->default(null)
                     ->maxLength(255)
                     ->regex(Regex::PHRASE)
+                    ->columnSpan(2) // 2 partes de 3
                     ->label(traduct("fields.address")),
-                TextInput::make('latitude')
-                    ->numeric()
-                    ->step(0.0000001)
-                    ->minValue(-90)
-                    ->maxValue(90)
-                    ->nullable()
-                    ->label(traduct("fields.latitude")),
+
+                // --- FILA 2: Proporción 1:1:1 ---
                 TextInput::make('longitude')
                     ->numeric()
-                    ->step(0.0000001)
+                    ->step(0.00000001)
                     ->minValue(-180)
                     ->maxValue(180)
                     ->nullable()
+                    ->readOnly()
+                    ->columnSpan(1) // 1 parte de 3
                     ->label(traduct("fields.longitude")),
+
+                TextInput::make('latitude')
+                    ->numeric()
+                    ->step(0.00000001)
+                    ->minValue(-90)
+                    ->maxValue(90)
+                    ->nullable()
+                    ->readOnly()
+                    ->columnSpan(1) // 1 parte de 3
+                    ->label(traduct("fields.latitude")),
+
                 TextInput::make('allowed_radius')
                     ->numeric()
-                    ->default(null)
+                    ->integer()
+                    ->minValue(10)
                     ->maxValue(10000000)
+                    ->default(100)
+                    ->suffix('m')
+                    ->columnSpan(1) // 1 parte de 3
                     ->label(traduct("fields.allowed_radius")),
-                Toggle::make('status')
-                    ->required()
-                    ->label(traduct("fields.status")),
+
+                // --- FILA 3: Ancho completo y mayor altura para el mapa ---
+                Map::make('location')
+                    ->label(traduct('fields.map_location'))
+                    ->columnSpanFull() // Ocupa las 3 columnas
+                    ->extraStyles([
+                        'min-height: 500px', // Aumenta el alto del mapa para mayor comodidad
+                        'z-index: 1',
+                    ])
+                    ->defaultLocation(latitude: -9.0745, longitude: -78.5936)
+                    ->draggable(true)
+                    ->clickable(true)
+                    ->zoom(16)
+                    ->showMarker(true)
+                    ->showFullscreenControl(true)
+                    ->showZoomControl(true)
+                    ->showMyLocationButton(true)
+                    ->live()
+                    ->afterStateUpdated(function (Set $set, mixed $state): void {
+                        if (is_array($state)) {
+                            $set('latitude', $state['lat'] ?? null);
+                            $set('longitude', $state['lng'] ?? null);
+                        }
+                    })
+                    ->afterStateHydrated(function (mixed $state, ?Model $record, Set $set): void {
+                        if ($record?->latitude && $record?->longitude) {
+                            $set('location', [
+                                'lat' => (float) $record->latitude,
+                                'lng' => (float) $record->longitude,
+                            ]);
+                        }
+                    })
+                    ->dehydrated(false),
             ]);
     }
 
@@ -109,10 +160,11 @@ class BranchResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Sucursal')
+                Tabs::make()
+                    ->label(traductModel('branch'))
                     ->columnSpanFull()
                     ->tabs([
-                        Tab::make('General')
+                        Tab::make(traduct('sections.general'))
                             ->icon(Heroicon::OutlinedBuildingStorefront)
                             ->columns(2)
                             ->schema([
@@ -122,22 +174,19 @@ class BranchResource extends Resource
                                     ->label(traduct("fields.branch_name")),
                                 TextEntry::make('address')
                                     ->placeholder('-')
-                                    ->label(traduct("fields.adress")),
-                                IconEntry::make('status')
-                                    ->boolean()
-                                    ->label(traduct("fields.status")),
+                                    ->label(traduct("fields.address")),
                             ]),
 
-                        Tab::make('Ubicación')
+                        Tab::make(traduct('sections.location'))
                             ->icon(Heroicon::OutlinedMapPin)
                             ->columns(3)
                             ->schema([
                                 TextEntry::make('latitude')
-                                    ->numeric()
+                                    ->copyable()
                                     ->placeholder('-')
                                     ->label(traduct("fields.latitude")),
                                 TextEntry::make('longitude')
-                                    ->numeric()
+                                    ->copyable()
                                     ->placeholder('-')
                                     ->label(traduct("fields.longitude")),
                                 TextEntry::make('allowed_radius')
@@ -146,20 +195,20 @@ class BranchResource extends Resource
                                     ->label(traduct("fields.allowed_radius")),
                             ]),
 
-                        Tab::make('Auditoría')
+                        Tab::make(traduct('sections.audit'))
                             ->icon(Heroicon::OutlinedClock)
                             ->columns(3)
                             ->schema([
                                 TextEntry::make('created_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->placeholder('-')
                                     ->label(traduct("fields.created_at")),
                                 TextEntry::make('updated_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->placeholder('-')
                                     ->label(traduct("fields.updated_at")),
                                 TextEntry::make('deleted_at')
-                                    ->dateTime()
+                                    ->dateTime('d/m/Y H:i')
                                     ->visible(fn(Branch $record): bool => $record->trashed())
                                     ->label(traduct("fields.deleted_at")),
                             ]),
@@ -180,32 +229,27 @@ class BranchResource extends Resource
                     ->searchable()
                     ->label(traduct("fields.address")),
                 TextColumn::make('latitude')
-                    ->numeric()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label(traduct("fields.latitude")),
                 TextColumn::make('longitude')
-                    ->numeric()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label(traduct("fields.longitude")),
                 TextColumn::make('allowed_radius')
                     ->numeric()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label(traduct("fields.allowed_radius")),
-                IconColumn::make('status')
-                    ->boolean()
-                    ->label(traduct("fields.status")),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
-                    ->label(traduct("fields.created")),
+                    ->label(traduct("fields.created_at")),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label(traduct("fields.updated_at")),
                 TextColumn::make('deleted_at')
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->label(traduct("fields.deleted_at")),
@@ -247,7 +291,7 @@ class BranchResource extends Resource
                                 ->danger()
                                 ->title(__('messages.cannot_delete_title'))
                                 ->body(__('messages.restrict_delete_body', [
-                                    'entity' => traductModel('plan'),
+                                    'entity' => traductModel('branch'),
                                     'name'   => $record->name,
                                 ]))
                                 ->persistent()

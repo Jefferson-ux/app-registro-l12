@@ -15,7 +15,7 @@ class RegisterAttendanceRecordAction
         AttendanceType $type,
         Carbon $recordedAt,
         Request $request,
-        string $method = 'kiosk',
+        string $method,
     ): AttendanceRecord {
         return AttendanceRecord::create([
             'tenant_id' => $employee->tenant_id,
@@ -28,7 +28,7 @@ class RegisterAttendanceRecordAction
             'longitude' => $request->input('longitude'),
             'ip_address' => $request->ip(),
             'device_identifier' => $request->input('device_identifier'),
-            'notes' => $request->input('notes'),
+            'notes' => null,
         ]);
     }
 }

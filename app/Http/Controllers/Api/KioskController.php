@@ -6,13 +6,21 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\AttendanceStatusDetailResource;
 use App\Http\Resources\EmployeeAttendanceStatusResource;
 use App\Http\Resources\EmployeeResource;
+use App\Http\Resources\KioskResource;
 use App\Models\AttendanceSession;
 use App\Models\Employee;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class KioskController extends Controller
 {
+    public function info(Request $request)
+    {
+        return response()->json([
+            'success' => true,
+            'data' => new KioskResource($request->user()),
+        ], 200);
+    }
+
     // ? - Obtener el Status del Empleado según su propio código ...
     public function getEmployeeStatus(string $code)
     {
@@ -40,6 +48,18 @@ class KioskController extends Controller
                 'message' => 'Estado solicitado Correctamente.',
                 'data' => [
                     'status_message' => 'No puedes registrar asistencia porque no cuentas con un contrato o periodo de horario activo en el sistema',
+                    'employee' => new EmployeeResource($employee),
+                ]
+            ], 200);
+        }
+
+        // FILTRO A.1: El tipo de horario aún no está disponible (ej. rotativo)
+        if (!empty($scheduleAnalysis['blocked_reason'])) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Estado solicitado Correctamente.',
+                'data' => [
+                    'status_message' => $scheduleAnalysis['blocked_reason'],
                     'employee' => new EmployeeResource($employee),
                 ]
             ], 200);
@@ -116,7 +136,7 @@ class KioskController extends Controller
 
     private function todaySessionFor(Employee $employee): AttendanceSession
     {
-        $today = Carbon::today()->toDateString();
+        $today = $employee->currentShiftDate()->toDateString();
 
         $session = AttendanceSession::with('employee')
             ->where('tenant_id', $employee->tenant_id)

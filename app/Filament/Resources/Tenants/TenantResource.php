@@ -71,39 +71,59 @@ class TenantResource extends Resource
                 // Innecesario
                 //TextInput::make('uuid')->label('UUID')->required(),
                 TextInput::make('name')
+                    ->trim()
                     ->label('Tenant Name')
                     ->required()
                     ->regex(Regex::PHRASE)
                     ->maxLength(150)
+                    ->placeholder('Ej. Mi Empresa S.A.C.')
+                    ->helperText('Nombre con el que se identificará la empresa.')
+                    ->autocomplete('organization')
+                    ->autocapitalize('words')
                     ->label(traduct('fields.name')),
                 TextInput::make('business_name')
+                    ->trim()
                     ->label(traduct('fields.business_name'))
                     ->default(null)
                     ->regex(Regex::PHRASE)
-                    ->maxLength(200),
+                    ->maxLength(200)
+                    ->placeholder('Ej. Mi Empresa S.A.C.')
+                    ->helperText('Razón social o nombre comercial.')
+                    ->autocomplete('organization')
+                    ->autocapitalize('words'),
                 TextInput::make('tax_id')
+                    ->trim()
                     ->label(traduct('fields.tax_id'))
                     ->default(null)
                     ->regex(Regex::GENERAL_TAX_ID)
                     ->maxLength(50),
                 TextInput::make('email')
+                    ->trim()
                     ->label(traduct('fields.email'))
                     ->email()
                     ->maxLength(150)
                     ->default(null)
-                    ->unique(ignoreRecord: true),
+                    ->unique(ignoreRecord: true)
+                    ->placeholder('ejemplo@empresa.com')
+                    ->autocomplete('email'),
                 TextInput::make('phone')
+                    ->trim()
                     ->label(traduct('fields.phone'))
                     ->tel()
                     ->regex(Regex::PHONE)
                     ->maxLength(50)
-                    ->default(null),
+                    ->default(null)
+                    ->placeholder('+51 999 888 777')
+                    ->helperText('Acepta +, espacios, guiones y paréntesis.')
+                    ->autocomplete('tel'),
                 TextInput::make('country')
+                    ->trim()
                     ->label(traduct('fields.country'))
                     ->maxLength(100)
                     ->readOnly() // TODO bloqueado por el momento
                     ->default('Perú'),
                 TextInput::make('timezone')
+                    ->trim()
                     ->label(traduct('fields.timezone'))
                     ->maxLength(100)
                     ->default('America/Lima')
@@ -112,6 +132,7 @@ class TenantResource extends Resource
                 FileUpload::make('logo')
                     ->label(traduct('fields.logo'))
                     ->image()
+                    ->disk('public')
                     ->directory('tenants/logos'), // notes: Directorio de almacenado
                 Select::make('status')
                     ->label(traduct('fields.status'))
@@ -148,6 +169,7 @@ class TenantResource extends Resource
             ->components([
                 ImageEntry::make('logo')
                     ->label(traduct('fields.logo'))
+                    ->disk('public')
                     ->placeholder('Sin logo')
                     ->imageSize(400)
                     ->alignCenter()
@@ -226,6 +248,7 @@ class TenantResource extends Resource
                 //    ->label('UUID'),
                 ImageColumn::make('logo')
                     ->label(traduct('fields.logo'))
+                    ->disk('public')
                     ->circular(),
                 TextColumn::make('name')
                     ->searchable()

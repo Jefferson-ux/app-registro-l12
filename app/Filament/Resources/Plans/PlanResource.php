@@ -72,6 +72,7 @@ class PlanResource extends Resource
                     ])
                     ->schema([
                         TextInput::make('name')
+                            ->trim()
                             ->label(traduct('fields.plan_name'))
                             ->maxLength(100)
                             ->live(onBlur: true)
@@ -81,10 +82,12 @@ class PlanResource extends Resource
                             )
                             ->required(),
                         TextInput::make('slug')
+                            ->trim()
                             ->label(traduct('fields.slug'))
                             ->maxLength(100)
                             ->unique(ignoreRecord: true),
                         Textarea::make('description')
+                            ->trim()
                             ->maxLength(1000)
                             ->rows(3)
                             ->label(traduct('fields.description'))

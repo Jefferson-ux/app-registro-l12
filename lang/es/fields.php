@@ -82,6 +82,14 @@ return [
     'expires_at' => 'Fecha de expiración',
     'renewed_at' => 'Fecha de renovación',
 
+    'from' => 'Desde',
+    'until' => 'Hasta',
+    'date_range' => 'Rango de fechas',
+    'today' => 'Hoy',
+    'yesterday' => 'Ayer',
+    'last_7_days' => 'Últimos 7 días',
+    'this_month' => 'Este mes',
+
     // ===== Finanzas / SaaS =====
     'price' => 'Precio',
     'amount' => 'Monto',
@@ -146,6 +154,11 @@ return [
     'branch_name' => 'Nombre de sucursal',
     'branch_code' => 'Código de sucursal',
     'manager' => 'Encargado',
+    'type' => 'Tipo',
+    'last_used_at' => 'Último uso',
+    'disconnected' => 'Desconectado',
+    'online' => 'En línea',
+    'offline' => 'Sin conexión',
 
     // ===== Department (Departamento) =====
     'department_name' => 'Nombre del departamento',
@@ -309,5 +322,65 @@ return [
     'cancel' => 'Cancelar',
     'yes' => 'Sí',
     'no' => 'No',
+
+
+
+    'telemetry_and_meta' => 'Telemetría y metadatos',
+    'last_ip' => 'Último IP',
+    'auto_close_after_minutes' => 'Cierre automático tras',
+
+
+    'max_shift_minutes'               => 'Tiempo máximo de jornada',
+    'min_daily_minutes'               => 'Mínimo diario',
+    'min_weekly_minutes'              => 'Mínimo semanal',
+    'entry_window_start'              => 'Inicio de ventana de entrada',
+    'entry_window_end'                => 'Fin de ventana de entrada',
+    'requires_break'                  => 'Requiere descanso',
+    'min_break_minutes'               => 'Descanso mínimo',
+    'max_break_minutes'               => 'Descanso máximo',
+    'min_rest_between_shifts_minutes' => 'Descanso entre turnos',
+    'expected_days'                   => 'Días esperados',
+
+
+
+    'max_shift_minutes_hint'               => 'Tiempo máximo transcurrido desde la entrada (incluye descanso). Pasado este tiempo sin salida, la jornada queda incompleta.',
+    'min_weekly_minutes_hint'              => 'Valor informativo para reportes; no bloquea las marcaciones.',
+    'entry_window_end_hint'                => 'Si la hora final es menor que la inicial, la ventana cruza medianoche.',
+    'min_rest_between_shifts_minutes_hint' => 'Descanso obligatorio entre una salida y la siguiente entrada.',
+    'expected_days_hint'                   => 'Déjalo vacío si no se registran inasistencias.',
+
+    'short_day_of_week' => 'Día',
+    'short_check_in_time' => 'Entrada',
+    'short_break_start_time' => 'I. Descanso',
+    'short_break_end_time' => 'F. Descanso',
+    'short_check_out_time' => 'Salida',
+    'short_check_in_tolerance' => 'Tol. Entrada',
+    'short_check_out_tolerance' => 'Tol. Salida',
+
+    // ===== Filtros y ayudas de formularios =====
+    'map_location' => 'Ubicación en el mapa',
+    'code_prefix' => 'Prefijo de Código',
+    'code_prefix_helper' => 'Ej: DEV para Desarrollador, GER para Gerente.',
+    'document_ce' => 'Carné de extranjería',
+    'document_passport' => 'Pasaporte',
+    'document_other' => 'Otro',
+    'first_name_placeholder' => 'Ej. José',
+    'last_name_placeholder' => 'Ej. Pérez',
+    'name_helper' => 'Acepta tildes, ñ, espacios y guiones.',
+    'email_placeholder' => 'ejemplo@correo.com',
+    'work_email_placeholder' => 'ejemplo@empresa.com',
+    'phone_placeholder' => '+51 999 888 777',
+    'phone_helper' => 'Acepta +, espacios, guiones y paréntesis.',
+    'employee_code_helper' => 'Se genera automáticamente según el prefijo del cargo seleccionado.',
+    'employee_code_placeholder' => 'Ej: EMP-001',
+    'user_name_placeholder' => 'Nombre y apellidos',
+    'user_name_helper' => 'Nombre completo del usuario.',
+    'color_gray' => 'Gris',
+    'color_red' => 'Rojo',
+    'color_blue' => 'Azul',
+    'color_green' => 'Verde',
+    'color_amber' => 'Ámbar',
+    'color_indigo' => 'Índigo',
+
 
 ];

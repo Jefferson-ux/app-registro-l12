@@ -140,7 +140,8 @@ class AttendanceSessionResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Asistencia')
+                Tabs::make()
+                    ->label(traductModel('attendance_session'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(traduct('sections.summary'))
@@ -246,6 +247,7 @@ class AttendanceSessionResource extends Resource
                 TextColumn::make('attendance_date')
                     ->label(traduct('fields.attendance_date'))
                     ->date()
+                    ->dateTime('d/m/Y')
                     ->sortable(),
                 TextColumn::make('status')
                     ->label(traduct('fields.status'))
@@ -270,23 +272,23 @@ class AttendanceSessionResource extends Resource
 
                 TextColumn::make('check_in_at')
                     ->label(traduct('fields.check_in_at'))
-                    ->dateTime()
+                    ->dateTime('d/m/Y h:i A')
                     ->sortable()
                     ->formatStateUsing(fn($state) => self::formatHumanTime($state)),
                 TextColumn::make('check_out_at')
                     ->label(traduct('fields.check_out_at'))
-                    ->dateTime()
+                    ->dateTime('d/m/Y h:i A')
                     ->sortable()
                     ->formatStateUsing(fn($state) => self::formatHumanTime($state)),
                 TextColumn::make('break_start_at')
                     ->label(traduct('fields.break_start_at'))
-                    ->dateTime()
+                    ->dateTime('d/m/Y h:i A')
                     ->formatStateUsing(fn($state) => self::formatHumanTime($state))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('break_end_at')
                     ->label(traduct('fields.break_end_at'))
-                    ->dateTime()
+                    ->dateTime('d/m/Y h:i A')
                     ->sortable()
                     ->formatStateUsing(fn($state) => self::formatHumanTime($state))
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -316,23 +318,78 @@ class AttendanceSessionResource extends Resource
 
                 TextColumn::make('created_at')
                     ->label(traduct('fields.created_at'))
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
                     ->label(traduct('fields.updated_at'))
-                    ->dateTime()
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->stackedOnMobile()
             ->defaultSort('created_at', 'desc')
             ->filters([
+                SelectFilter::make('attendance_date_preset')
+                    ->label(traduct('fields.date'))
+                    ->options([
+                        'today' => traduct('fields.today'),
+                        'yesterday' => traduct('fields.yesterday'),
+                        'last_7_days' => traduct('fields.last_7_days'),
+                        'this_month' => traduct('fields.this_month'),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return match ($data['value'] ?? null) {
+                            'today' => $query->whereDate('attendance_date', today()),
+                            'yesterday' => $query->whereDate('attendance_date', today()->subDay()),
+                            'last_7_days' => $query
+                                ->whereDate('attendance_date', '>=', today()->subDays(6))
+                                ->whereDate('attendance_date', '<=', today()),
+                            'this_month' => $query
+                                ->whereDate('attendance_date', '>=', today()->startOfMonth())
+                                ->whereDate('attendance_date', '<=', today()),
+                            default => $query,
+                        };
+                    }),
+                Filter::make('attendance_date_range')
+                    ->label(traduct('fields.date_range'))
+                    ->schema([
+                        DatePicker::make('from')
+                            ->label(traduct('fields.from'))
+                            ->native(false)
+                            ->displayFormat('d/m/Y'),
+                        DatePicker::make('until')
+                            ->label(traduct('fields.until'))
+                            ->native(false)
+                            ->displayFormat('d/m/Y'),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query
+                            ->when(
+                                $data['from'] ?? null,
+                                fn(Builder $query, $date): Builder => $query->whereDate('attendance_date', '>=', $date),
+                            )
+                            ->when(
+                                $data['until'] ?? null,
+                                fn(Builder $query, $date): Builder => $query->whereDate('attendance_date', '<=', $date),
+                            );
+                    }),
+                SelectFilter::make('status')
+                    ->label(traduct('fields.status'))
+                    ->options([
+                        'present' => traductShort('status.session.present'),
+                        'late' => traductShort('status.session.late'),
+                        'absent' => traductShort('status.session.absent'),
+                        'incomplete' => traductShort('status.session.incomplete'),
+                        'holiday' => traductShort('status.session.holiday'),
+                        'leave' => traductShort('status.session.leave'),
+                    ]),
                 Filter::make('employee_code_filter')
                     ->schema([
                         TextInput::make('employee_code')
+                            ->trim()
                             ->label(traduct('fields.employee'))
-                            ->placeholder('Ej: EMP-001')
+                            ->placeholder(traduct('fields.employee_code_placeholder'))
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query->when(
@@ -407,32 +464,21 @@ class AttendanceSessionResource extends Resource
         $diffInMinutes = (int) $date->diffInMinutes($now);
         $diffInHours = (int) $date->diffInHours($now);
 
-        if ($diffInSeconds === 1) {
-            return "hace {$diffInSeconds} segundo";
-        }
-
         if ($diffInSeconds < 60) {
-            return "hace {$diffInSeconds} segundos";
-        }
-
-        if ($diffInMinutes === 1) {
-            return "hace {$diffInMinutes} minuto";
+            return trans_choice('messages.relative_time.seconds_ago', $diffInSeconds, ['count' => $diffInSeconds]);
         }
 
         if ($diffInMinutes < 60) {
-            return "hace {$diffInMinutes} minutos";
-        }
-
-        if ($diffInHours === 1) {
-            $mins = $date->copy()->addHour()->diffInMinutes($now); // o simplemente el módulo
-            return "hace 1 h y " . ($diffInMinutes % 60) . " m";
+            return trans_choice('messages.relative_time.minutes_ago', $diffInMinutes, ['count' => $diffInMinutes]);
         }
 
         if ($diffInHours < 8) {
-            $minsRestantes = $diffInMinutes % 60;
-            return "hace {$diffInHours} h y {$minsRestantes} m";
+            return __('messages.relative_time.hours_minutes_ago', [
+                'hours' => $diffInHours,
+                'minutes' => $diffInMinutes % 60,
+            ]);
         }
 
-        return $date->translatedFormat('Y-m-d H:i');
+        return $date->translatedFormat('d/m/Y h:i A');
     }
 }

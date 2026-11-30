@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    'document_format' => 'El formato no corresponde al tipo de documento seleccionado.',
+    'end_date_before_start_date' => 'La fecha de fin no puede ser anterior a la fecha de inicio.',
+    'schedule_overlap' => 'Este empleado ya tiene un horario activo asignado que se solapa con el rango de fechas indicado.',
+
     'accepted'               => 'El campo :attribute debe ser aceptado.',
     'accepted_if'            => 'El campo :attribute debe ser aceptado cuando :other sea :value.',
     'active_url'             => 'El campo :attribute debe ser una URL válida.',
