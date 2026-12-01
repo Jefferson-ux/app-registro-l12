@@ -29,7 +29,8 @@ class User extends Authenticatable implements CanResetPassword, FilamentUser
         'password',
         'status',
         'last_login_at',
-        'tenant_id'
+        'tenant_id',
+        'is_super_admin',
     ];
 
     protected $hidden = [
@@ -43,21 +44,13 @@ class User extends Authenticatable implements CanResetPassword, FilamentUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'last_login_at' => 'datetime',
+            'is_super_admin' => 'boolean',
         ];
     }
 
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
-    }
-
-    public function canAccessPanel(Panel $panel): bool
-    {
-        return match ($panel->getId()) {
-            'admin' => $this->email === config('app.super_admin_email'),
-            'app' => $this->tenant_id !== null,
-            default => false,
-        };
     }
 
     public function employees(): HasMany
@@ -75,21 +68,34 @@ class User extends Authenticatable implements CanResetPassword, FilamentUser
         return $this->hasMany(AuditLog::class);
     }
 
+
+
     /**
      * Inyecta el tenant_id en Spatie automáticamente antes de evaluar cualquier permiso
      */
     public function can($method, $arguments = []): bool
     {
+
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
         $tenantId = $this->tenant_id ?? 0;
         app(PermissionRegistrar::class)->setPermissionsTeamId($tenantId);
 
         return parent::can($method, $arguments);
     }
 
-    // app/Models/User.php
-    /*public function isSuperAdmin(): bool
+    public function canAccessPanel(Panel $panel): bool
     {
-        // Cambia la condición según cómo identifiques a tu superusuario
-        return $this->is_superadmin === true || $this->hasRole('SuperAdmin');
-    }*/
+        return match ($panel->getId()) {
+            'admin' => $this->isSuperAdmin(),
+            'app' => $this->tenant_id !== null,
+            default => false,
+        };
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->is_super_admin === true;
+    }
 }
