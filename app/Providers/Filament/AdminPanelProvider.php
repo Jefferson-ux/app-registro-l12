@@ -22,11 +22,14 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 // Middleware para la autenticación de usuarios en Laravel
 use App\Http\Middleware\SetPermissionsTeamId;
 use Filament\Actions\Action;
+use Filament\Navigation\NavigationItem;
+
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -84,7 +87,7 @@ class AdminPanelProvider extends PanelProvider
                 Authenticate::class,
                 // Agrega el middleware personalizado para establecer el team_id en los permisos del usuario
                 SetPermissionsTeamId::class,
-            ],isPersistent:true)
+            ], isPersistent: true)
 
 
             ->navigationGroups([
@@ -95,6 +98,14 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make(fn() => traduct('navigation.administration'))
                     ->collapsed(true),
 
+            ])
+            ->navigationItems([
+                NavigationItem::make('Pulse')
+                    ->label(Lang::get('fields.monitoring'))
+                    ->icon('heroicon-o-chart-bar')
+                    ->url('/pulse', shouldOpenInNewTab: false)
+                    ->visible(fn() => auth()->user()?->isSuperAdmin())
+                    ->sort(100),
             ])
 
             ->userMenuItems([

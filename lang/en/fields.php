@@ -86,4 +86,6 @@ return [
     'color_green' => 'Green',
     'color_amber' => 'Amber',
     'color_indigo' => 'Indigo',
+
+    'monitoring' => 'Monitoring',
 ];

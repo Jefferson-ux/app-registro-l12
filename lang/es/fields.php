@@ -382,5 +382,6 @@ return [
     'color_amber' => 'Ámbar',
     'color_indigo' => 'Índigo',
 
+    'monitoring' => 'Monitoreo',
 
 ];

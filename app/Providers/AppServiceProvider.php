@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Listeners\UpdateLastLoginAt;
 use App\Models\Employee;
+use App\Models\User;
 use App\Observers\EmployeeObserver;
 use Filament\Auth\Pages\Login;
 use Illuminate\Support\Facades\Event;
@@ -25,8 +26,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::define('viewPulse', function (User $user) {
+            if (app()->environment('local')) {
+                return true;
+            }
+
+            return $user->isSuperAdmin();
+        });
         Gate::before(function ($user, $ability) {
-            return $user->email === config('app.super_admin_email') ? true : null;
+            return $user->is_super_admin === true ? true : null;
         });
         Event::listen(
             Login::class,
