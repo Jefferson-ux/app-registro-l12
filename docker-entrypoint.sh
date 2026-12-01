@@ -3,6 +3,7 @@ set -e
 
 php artisan package:discover --ansi
 php artisan filament:upgrade
-php artisan migrate --force
+
+# Ejecuta la migración de ser necesario 
 
 exec "$@"
