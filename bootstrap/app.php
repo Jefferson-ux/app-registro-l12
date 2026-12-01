@@ -8,6 +8,7 @@ use Illuminate\Auth\AuthenticationException;
 use App\Http\Middleware\EnsureKioskDevice;
 use App\Http\Middleware\EnsureKioskConnected;
 use App\Http\Middleware\EnsureApiUser;
+use Sentry\Laravel\Integration;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -27,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        Integration::handles($exceptions);
         $exceptions->shouldRenderJsonWhen(
             fn(Request $request, \Throwable $exception) => $request->is('api/*') || $request->expectsJson()
         );
