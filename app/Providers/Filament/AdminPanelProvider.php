@@ -80,13 +80,13 @@ class AdminPanelProvider extends PanelProvider
 
                 // Middleware de Cambio de Idioma
                 SetLocale::class,
-                EnsureUserIsSuperAdmin::class,
 
             ])
             ->authMiddleware([
                 Authenticate::class,
                 // Agrega el middleware personalizado para establecer el team_id en los permisos del usuario
                 SetPermissionsTeamId::class,
+                EnsureUserIsSuperAdmin::class,
             ], isPersistent: true)
 
 
