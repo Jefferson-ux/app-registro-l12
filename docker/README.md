@@ -59,6 +59,8 @@ docker compose ps
 
 La primera ejecución puede tardar mientras se descargan imágenes y se construye la imagen de PHP. El servicio `app` espera a que MySQL esté saludable. Al iniciar, el entrypoint ejecuta la detección de paquetes, la actualización de Filament, crea el enlace de almacenamiento y aplica las migraciones (`php artisan migrate --force`). No hace falta ejecutar las migraciones por separado para el arranque normal.
 
+Los servicios `app` y `queue` ejecutan `php artisan pulse:check` para recopilar métricas por separado, con una captura por segundo. Si no necesitas ese monitoreo, quita los bucles `pulse:check` de sus comandos en el Compose.
+
 Cuando los servicios estén arriba:
 
 - Aplicación: <http://localhost:8000>

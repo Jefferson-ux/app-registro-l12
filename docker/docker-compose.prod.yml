@@ -9,6 +9,15 @@ services:
         container_name: laravel_app
         restart: unless-stopped
         working_dir: /var/www
+        command:
+            - /bin/sh
+            - -c
+            - |
+                while true; do
+                  php artisan pulse:check
+                  sleep 1
+                done &
+                exec php-fpm
         volumes:
             - ..:/var/www
             - app_vendor:/var/www/vendor
@@ -39,6 +48,7 @@ services:
             MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:?falta MAIL_FROM_ADDRESS}
             MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Registro L12}
             TERMS_VERSION: ${TERMS_VERSION:-2026-11}
+            PULSE_SERVER_NAME: ${PULSE_SERVER_NAME:-laravel-app}
             SENTRY_LARAVEL_DSN: ${SENTRY_LARAVEL_DSN:?falta SENTRY_LARAVEL_DSN}
         depends_on:
             mysql:
@@ -52,12 +62,22 @@ services:
         container_name: laravel_queue
         restart: unless-stopped
         working_dir: /var/www
-        command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+        command:
+            - /bin/sh
+            - -c
+            - |
+                while true; do
+                  php artisan pulse:check
+                  sleep 1
+                done &
+                exec php artisan queue:work --sleep=3 --tries=3 --max-time=3600
         volumes:
             - ..:/var/www
             - app_vendor:/var/www/vendor
             - app_storage:/var/www/storage
-        environment: *app-env
+        environment:
+            <<: *app-env
+            PULSE_SERVER_NAME: ${PULSE_SERVER_NAME:-laravel-app}-queue-worker
         depends_on:
             - app
         networks:
