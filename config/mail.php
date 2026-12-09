@@ -46,7 +46,7 @@ return [
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
             'timeout' => null,
-            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+            'local_domain' => env('MAIL_EHLO_DOMAIN') ?: parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST),
         ],
 
         'ses' => [
@@ -111,6 +111,37 @@ return [
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', 'Example'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Reply-To y soporte
+    |--------------------------------------------------------------------------
+    |
+    | Permiten configurar por entorno la bandeja de respuesta y el contacto
+    | de soporte usado en los correos transaccionales.
+    |
+    */
+
+    'reply_to' => [
+        'address' => env('MAIL_REPLY_TO_ADDRESS'),
+        'name' => env('MAIL_REPLY_TO_NAME') ?: env('MAIL_FROM_NAME'),
+    ],
+
+    'support' => [
+        'address' => env('MAIL_SUPPORT_ADDRESS'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Asuntos de correos transaccionales
+    |--------------------------------------------------------------------------
+    */
+
+    'subjects' => [
+        'tenant_review' => env('MAIL_SUBJECT_TENANT_REVIEW') ?: 'Nuevo usuario bajo revisión',
+        'tenant_approved' => env('MAIL_SUBJECT_TENANT_APPROVED') ?: 'Tu cuenta ha sido aprobada - Credenciales de acceso',
+        'tenant_rejected' => env('MAIL_SUBJECT_TENANT_REJECTED') ?: 'Solicitud de registro rechazada',
     ],
 
 ];

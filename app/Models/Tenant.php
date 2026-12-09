@@ -11,7 +11,22 @@ use Illuminate\Support\Str;
 
 class Tenant extends Model
 {
-    use SoftDeletes, Auditable;
+    use Auditable, SoftDeletes;
+
+    public const STATUS_TRIAL = 'trial';
+
+    public const STATUS_ACTIVE = 'active';
+
+    public const STATUS_SUSPENDED = 'suspended';
+
+    public const STATUS_INACTIVE = 'inactive';
+
+    public const STATUS_PENDING_REVIEW = 'pending_review';
+
+    public const STATUS_REJECTED = 'rejected';
+
+    public const TRIAL_DURATION_DAYS = 15;
+
     protected $fillable = [
         'uuid',
         'name',
@@ -29,9 +44,8 @@ class Tenant extends Model
     ];
 
     protected $attributes = [
-    'status' => 'trial', // Si creas un Tenant desde un Seeder o código, iniciará como 'trial'
+        'status' => 'trial', // Si creas un Tenant desde un Seeder o código, iniciará como 'trial'
     ];
-
 
     protected function casts(): array
     {
@@ -39,6 +53,16 @@ class Tenant extends Model
             'trial_ends_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
         ];
+    }
+
+    public function isPendingReview(): bool
+    {
+        return $this->status === self::STATUS_PENDING_REVIEW;
+    }
+
+    public function isRejected(): bool
+    {
+        return $this->status === self::STATUS_REJECTED;
     }
 
     public function users(): HasMany
@@ -107,26 +131,28 @@ class Tenant extends Model
     {
         return $this->hasMany(AttendanceIncident::class);
     }
+
     public function holidays(): HasMany
     {
         return $this->hasMany(Holiday::class);
     }
+
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);
     }
+
     public function devices(): HasMany
     {
         return $this->hasMany(Device::class);
     }
 
     protected static function booted(): void
-        {
-            static::creating(function (Tenant $tenant) {
-                if (empty($tenant->uuid)) {
-                    $tenant->uuid = (string) Str::uuid();
-                }
-            });
-        }
-
+    {
+        static::creating(function (Tenant $tenant) {
+            if (empty($tenant->uuid)) {
+                $tenant->uuid = (string) Str::uuid();
+            }
+        });
+    }
 }

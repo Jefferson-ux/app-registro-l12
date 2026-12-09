@@ -42,7 +42,11 @@ services:
             MAIL_MAILER: smtp
             MAIL_HOST: mailpit
             MAIL_PORT: 1025
-            MAIL_ENCRYPTION: ""
+            MAIL_SCHEME: smtp
+            MAIL_EHLO_DOMAIN: ${MAIL_EHLO_DOMAIN:-localhost}
+            MAIL_REPLY_TO_ADDRESS: ${MAIL_REPLY_TO_ADDRESS:-}
+            MAIL_REPLY_TO_NAME: ${MAIL_REPLY_TO_NAME:-}
+            MAIL_SUPPORT_ADDRESS: ${MAIL_SUPPORT_ADDRESS:-}
             TERMS_VERSION: ${TERMS_VERSION:-2026-11}
             PULSE_SERVER_NAME: ${PULSE_SERVER_NAME:-laravel-app}
             SENTRY_LARAVEL_DSN: ${SENTRY_LARAVEL_DSN:?falta SENTRY_LARAVEL_DSN}

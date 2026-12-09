@@ -6,22 +6,22 @@ namespace App\Models;
 
 use App\Traits\Auditable;
 use App\Traits\BelongsToTenant;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\PermissionRegistrar;
 use Spatie\Permission\Traits\HasRoles;
-use Laravel\Sanctum\HasApiTokens;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
 
 class User extends Authenticatable implements CanResetPassword, FilamentUser
 {
-    use HasFactory, Notifiable, SoftDeletes, HasRoles, BelongsToTenant, HasApiTokens, Auditable;
+    use Auditable, BelongsToTenant, HasApiTokens, HasFactory, HasRoles, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -68,8 +68,6 @@ class User extends Authenticatable implements CanResetPassword, FilamentUser
         return $this->hasMany(AuditLog::class);
     }
 
-
-
     /**
      * Inyecta el tenant_id en Spatie automáticamente antes de evaluar cualquier permiso
      */
@@ -87,9 +85,18 @@ class User extends Authenticatable implements CanResetPassword, FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
+        if ($this->status !== 'active') {
+            return false;
+        }
+
         return match ($panel->getId()) {
             'admin' => $this->isSuperAdmin(),
-            'app' => $this->tenant_id !== null,
+            'app' => $this->tenant_id !== null
+                && $this->tenant !== null
+                && ! in_array($this->tenant->status, [
+                    Tenant::STATUS_PENDING_REVIEW,
+                    Tenant::STATUS_REJECTED,
+                ], true),
             default => false,
         };
     }

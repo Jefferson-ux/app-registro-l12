@@ -123,7 +123,7 @@
         <h2 class="title">¡Gracias por su registro!</h2>
         
         <p class="description">
-            Hemos recibido los datos de su empresa correctamente. Más adelante se le enviará un correo electrónico con su usuario y credenciales de acceso.
+            Gracias por su registro, su cuenta est&aacute; en revisi&oacute;n. Le notificaremos por correo electr&oacute;nico cuando su solicitud sea aprobada.
         </p>
 
         <div class="btn-container">

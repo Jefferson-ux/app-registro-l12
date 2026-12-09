@@ -71,7 +71,7 @@
                                 <span style="font-size: 36px; display: block; line-height: 1;">🔐</span>
                             </div>
                             <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.2;">
-                                ¡Cuenta Creada Exitosamente!
+                                ¡Tu cuenta ha sido aprobada!
                             </h1>
                             <p style="color: rgba(255, 255, 255, 0.85); margin: 8px 0 0 0; font-size: 14px; font-weight: 400;">
                                 Bienvenido a la plataforma
@@ -86,7 +86,7 @@
                                 Hola {{ $user->name }},
                             </p>
                             <p style="margin: 0 0 24px 0; font-size: 14px; color: #64748b; line-height: 1.6;">
-                                Se ha registrado tu empresa en el sistema. A continuación encontrarás las credenciales asignadas para acceder a tu panel de administración:
+                                Tu empresa fue aprobada y ya puedes acceder al panel. A continuación encontrarás las credenciales asignadas:
                             </p>
 
                             <!-- Cuestionario / Credenciales Box -->
@@ -121,7 +121,7 @@
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                                 <tr>
                                     <td align="center">
-                                        <a href="{{ url('/app/login') }}" class="btn-primary" style="background-color: #4f46e5; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 10px; font-size: 15px; font-weight: 600; display: inline-block; transition: all 0.2s ease-in-out; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);">
+                                        <a href="{{ $loginUrl }}" class="btn-primary" style="background-color: #4f46e5; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 10px; font-size: 15px; font-weight: 600; display: inline-block; transition: all 0.2s ease-in-out; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);">
                                             Acceder al Panel
                                         </a>
                                     </td>
