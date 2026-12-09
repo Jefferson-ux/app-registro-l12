@@ -25,7 +25,7 @@ class NewTenantReviewMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Nuevo usuario bajo revisión',
+            subject: config('mail.subjects.tenant_review'),
             from: new Address(
                 config('mail.from.address'),
                 config('mail.from.name'),
@@ -41,7 +41,7 @@ class NewTenantReviewMail extends Mailable implements ShouldQueue
             with: [
                 'tenant' => $this->tenant,
                 'requester' => $this->requester,
-                'reviewUrl' => url('/admin/tenants'),
+                'reviewUrl' => route('filament.admin.resources.tenants.index'),
             ],
         );
     }

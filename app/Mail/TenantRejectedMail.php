@@ -26,7 +26,7 @@ class TenantRejectedMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Solicitud de registro rechazada',
+            subject: config('mail.subjects.tenant_rejected'),
             from: new Address(
                 config('mail.from.address'),
                 config('mail.from.name'),
@@ -43,7 +43,7 @@ class TenantRejectedMail extends Mailable implements ShouldQueue
                 'user' => $this->user,
                 'tenant' => $this->tenant,
                 'reason' => $this->reason,
-                'supportUrl' => url('/'),
+                'supportUrl' => $this->supportUrl(),
             ],
         );
     }
@@ -54,5 +54,12 @@ class TenantRejectedMail extends Mailable implements ShouldQueue
     public function attachments(): array
     {
         return [];
+    }
+
+    private function supportUrl(): string
+    {
+        $address = config('mail.support.address');
+
+        return filled($address) ? 'mailto:'.$address : url('/');
     }
 }

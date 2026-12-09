@@ -24,7 +24,7 @@ class RegisterMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Tu cuenta ha sido aprobada - Credenciales de acceso',
+            subject: config('mail.subjects.tenant_approved'),
             from: new Address(
                 config('mail.from.address'),
                 config('mail.from.name'),
@@ -40,7 +40,7 @@ class RegisterMail extends Mailable implements ShouldQueue
             with: [
                 'user' => $this->user,
                 'plainPassword' => $this->plainPassword,
-                'loginUrl' => url('/app/login'),
+                'loginUrl' => route('filament.app.auth.login'),
             ],
         );
     }

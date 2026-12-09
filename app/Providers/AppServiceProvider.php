@@ -10,6 +10,7 @@ use App\Pulse\TenantAwarePulseUsers;
 use Filament\Auth\Pages\Login;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Pulse\Contracts\ResolvesUsers;
 use Laravel\Pulse\Facades\Pulse;
@@ -29,6 +30,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($replyTo = config('mail.reply_to.address')) {
+            Mail::alwaysReplyTo($replyTo, config('mail.reply_to.name'));
+        }
+
         Pulse::user(fn (User $user) => [
             'name' => $user->name ?? "Usuario #{$user->id}",
             'extra' => $user->email,
