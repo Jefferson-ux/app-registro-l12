@@ -34,8 +34,10 @@ return [
     ],
 
     'active' => 'Active',
+    'trial' => 'Trial',
     'inactive' => 'Inactive',
     'suspended' => 'Suspended',
+    'pending_review' => 'Pending review',
     'terminated' => 'Terminated',
     'blocked' => 'Blocked',
     'pending' => 'Pending',
@@ -43,4 +45,11 @@ return [
     'approved' => 'Approved',
     'rejected' => 'Rejected',
     'cancelled' => 'Cancelled',
+
+    'actives' => 'Active',
+    'trials' => 'Trial',
+    'suspendeds' => 'Suspended',
+    'inactives' => 'Inactive',
+    'pending_reviews' => 'Pending review',
+    'rejecteds' => 'Rejected',
 ];

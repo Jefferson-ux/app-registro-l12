@@ -2,28 +2,27 @@
 
 namespace App\Filament\Resources\Tenants;
 
+use App\Actions\ApproveTenantAction;
+use App\Actions\RejectTenantAction;
 use App\Filament\Resources\Tenants\Pages\ManageTenants;
 use App\Models\Tenant;
+use App\utils\Regex;
 use BackedEnum;
-use UnitEnum;
-use Filament\Actions\BulkActionGroup;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
-use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
@@ -34,8 +33,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use App\utils\Regex;
-
+use UnitEnum;
 
 class TenantResource extends Resource
 {
@@ -69,7 +67,7 @@ class TenantResource extends Resource
         return $schema
             ->components([
                 // Innecesario
-                //TextInput::make('uuid')->label('UUID')->required(),
+                // TextInput::make('uuid')->label('UUID')->required(),
                 TextInput::make('name')
                     ->trim()
                     ->label('Tenant Name')
@@ -141,20 +139,22 @@ class TenantResource extends Resource
                         'active' => traduct('status.active'),
                         'suspended' => traduct('status.suspended'),
                         'inactive' => traduct('status.inactive'),
+                        'pending_review' => traduct('status.pending_review'),
+                        'rejected' => traduct('status.rejected'),
                     ])
                     ->live()
                     ->afterStateUpdated(function (?string $state, $set) { // 🎯 Quitamos 'Set' de los parámetros. ¡Filament lo resuelve solo por llamarse $set!
                         if ($state === 'trial') {
-                            $set('trial_ends_at', now()->addDays(15)->toDateTimeString());
+                            $set('trial_ends_at', now()->addDays(Tenant::TRIAL_DURATION_DAYS)->toDateTimeString());
                         } else {
                             $set('trial_ends_at', null);
                         }
                     })
                     ->default('trial'),
                 DateTimePicker::make('trial_ends_at')
-                    ->default(now()->addDays(15)->toDateTimeString()) // Asociado por el "TRIAL" como default
+                    ->default(now()->addDays(Tenant::TRIAL_DURATION_DAYS)->toDateTimeString()) // Asociado por el "TRIAL" como default
                     ->label(traduct('fields.trial_ends_at'))
-                    ->hidden(fn($get) => $get('status') !== 'trial'),
+                    ->hidden(fn ($get) => $get('status') !== 'trial'),
             ]);
     }
 
@@ -210,12 +210,14 @@ class TenantResource extends Resource
                 TextEntry::make('status')
                     ->label(traduct('fields.status'))
                     ->badge()
-                    ->formatStateUsing(fn(string $state): string => traduct('status.' . $state))
-                    ->color(fn(string $state): string => match ($state) {
+                    ->formatStateUsing(fn (string $state): string => traduct('status.'.$state))
+                    ->color(fn (string $state): string => match ($state) {
                         'active' => 'success',
                         'trial' => 'info',
                         'suspended' => 'warning',
                         'inactive' => 'danger',
+                        'pending_review' => 'warning',
+                        'rejected' => 'danger',
                         default => 'gray',
                     }),
                 TextEntry::make('trial_ends_at')
@@ -232,19 +234,17 @@ class TenantResource extends Resource
                     ->label(traduct('fields.updated_at')),
                 TextEntry::make('deleted_at')
                     ->dateTime()
-                    ->visible(fn(Tenant $record): bool => $record->trashed())
+                    ->visible(fn (Tenant $record): bool => $record->trashed())
                     ->label(traduct('fields.deleted_at')),
             ]);
     }
-
-
 
     public static function table(Table $table): Table
     {
         return $table
             ->recordTitleAttribute('name')
             ->columns([
-                //TextColumn::make('uuid')
+                // TextColumn::make('uuid')
                 //    ->label('UUID'),
                 ImageColumn::make('logo')
                     ->label(traduct('fields.logo'))
@@ -252,7 +252,7 @@ class TenantResource extends Resource
                     ->circular(),
                 TextColumn::make('name')
                     ->searchable()
-                    ->color(fn($record) => $record->trashed() ? 'gray' : 'default')
+                    ->color(fn ($record) => $record->trashed() ? 'gray' : 'default')
                     ->sortable()
                     ->label(traduct('fields.name')),
                 TextColumn::make('business_name')
@@ -278,12 +278,14 @@ class TenantResource extends Resource
                 TextColumn::make('status')
                     ->label(traduct('fields.status'))
                     ->badge()
-                    ->formatStateUsing(fn(string $state): string => traduct('status.' . $state))
-                    ->color(fn(string $state): string => match ($state) {
+                    ->formatStateUsing(fn (string $state): string => traduct('status.'.$state))
+                    ->color(fn (string $state): string => match ($state) {
                         'active' => 'success',
                         'trial' => 'info',
                         'suspended' => 'warning',
                         'inactive' => 'danger',
+                        'pending_review' => 'warning',
+                        'rejected' => 'danger',
                         default => 'gray',
                     }),
                 TextColumn::make('trial_ends_at')
@@ -312,31 +314,34 @@ class TenantResource extends Resource
                     ->native(false)
                     // Oculta la opción de mostrar registros eliminados y activos juntos
                     ->placeholder('Registros activos'),
-                // TODO -> Filtro opcional
-                /*
                 SelectFilter::make('status')
-                    ->label('Estado')
+                    ->label(traduct('fields.status'))
                     ->options([
-                        'trial' => 'Trial',
-                        'active' => 'Activo',
-                        'suspended' => 'Suspendido',
-                        'inactive' => 'Inactivo',
-                ]),
-                */
+                        'trial' => traduct('status.trial'),
+                        'active' => traduct('status.active'),
+                        'suspended' => traduct('status.suspended'),
+                        'inactive' => traduct('status.inactive'),
+                        'pending_review' => traduct('status.pending_review'),
+                        'rejected' => traduct('status.rejected'),
+                    ]),
             ])
 
-
             ->recordClasses(
-                fn(Model $record): ?string =>
-                method_exists($record, 'trashed') && $record->trashed()
+                fn (Model $record): ?string => method_exists($record, 'trashed') && $record->trashed()
                     ? 'opacity-60 line-through bg-red-50 dark:bg-red-950/30'
                     : null
             )
 
             ->recordActions([
-                ViewAction::make(),
+                ViewAction::make()
+                    ->extraModalFooterActions(fn (Tenant $record): array => [
+                        static::approveTenantAction()->record($record),
+                        static::rejectTenantAction()->record($record),
+                    ]),
+                static::approveTenantAction(),
+                static::rejectTenantAction(),
                 EditAction::make()
-                    ->hidden(fn($record) => method_exists($record, 'trashed') && $record->trashed()),
+                    ->hidden(fn ($record) => method_exists($record, 'trashed') && $record->trashed()),
                 DeleteAction::make()
                     ->label(__('actions.soft_delete'))
                     ->modalHeading(__('modals.trash.heading'))
@@ -364,7 +369,7 @@ class TenantResource extends Resource
                             'auditLogs',
                         ];
 
-                        $hasDependencies = collect($relations)->contains(fn($relation) => $record->{$relation}()->exists());
+                        $hasDependencies = collect($relations)->contains(fn ($relation) => $record->{$relation}()->exists());
 
                         if ($hasDependencies) {
                             Notification::make()
@@ -372,7 +377,7 @@ class TenantResource extends Resource
                                 ->title(__('messages.cannot_delete_title'))
                                 ->body(__('messages.restrict_delete_body', [
                                     'entity' => traductModel('tenant'),
-                                    'name'   => $record->name,
+                                    'name' => $record->name,
                                 ]))
                                 ->persistent()
                                 ->send();
@@ -387,6 +392,54 @@ class TenantResource extends Resource
                     ->color('info'),
 
             ]);
+    }
+
+    public static function approveTenantAction(): Action
+    {
+        return Action::make('approve')
+            ->label(traduct('actions.approve'))
+            ->icon(Heroicon::OutlinedCheckCircle)
+            ->color('success')
+            ->requiresConfirmation()
+            ->modalHeading('Aprobar empresa')
+            ->modalDescription('Se iniciará el periodo de prueba y se enviarán las credenciales al administrador.')
+            ->modalSubmitActionLabel(traduct('actions.approve'))
+            ->visible(fn (Tenant $record): bool => $record->isPendingReview())
+            ->action(function (Tenant $record, ApproveTenantAction $approve): void {
+                $approve->execute($record);
+
+                Notification::make()
+                    ->success()
+                    ->title('Empresa aprobada')
+                    ->body("Se notificó al administrador de {$record->name}.")
+                    ->send();
+            });
+    }
+
+    public static function rejectTenantAction(): Action
+    {
+        return Action::make('reject')
+            ->label(traduct('actions.reject'))
+            ->icon(Heroicon::OutlinedXCircle)
+            ->color('danger')
+            ->modalHeading('Rechazar solicitud')
+            ->modalDescription('El administrador quedará bloqueado y se le notificará el rechazo.')
+            ->schema([
+                Textarea::make('reason')
+                    ->label('Motivo (opcional)')
+                    ->maxLength(500)
+                    ->rows(4),
+            ])
+            ->modalSubmitActionLabel(traduct('actions.reject'))
+            ->visible(fn (Tenant $record): bool => $record->isPendingReview())
+            ->action(function (array $data, Tenant $record, RejectTenantAction $reject): void {
+                $reject->execute($record, $data['reason'] ?? null);
+
+                Notification::make()
+                    ->warning()
+                    ->title('Solicitud rechazada')
+                    ->send();
+            });
     }
 
     public static function getPages(): array

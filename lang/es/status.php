@@ -1,32 +1,35 @@
 <?php
 
 return [
-    'title'      => 'Estado de suscripción',
-    'active'     => 'Activo',
-    'trial'      => 'De prueba',
-    'suspended'  => 'Suspendido',
-    'inactive'   => 'Inactivo',
-    'blocked'    => 'Bloqueado',
-    'expired'    => 'Expirado',
-    'cancelled'  => 'Cancelado',
-    'past due'   => 'Pago pendiente',
-    
+    'title' => 'Estado de suscripción',
+    'active' => 'Activo',
+    'trial' => 'De prueba',
+    'suspended' => 'Suspendido',
+    'inactive' => 'Inactivo',
+    'pending_review' => 'En revisión',
+    'blocked' => 'Bloqueado',
+    'expired' => 'Expirado',
+    'cancelled' => 'Cancelado',
+    'past due' => 'Pago pendiente',
+
     // Plurales para Tabs o reportes
-    'actives'    => 'Activos',
-    'trials'     => 'De prueba',
+    'actives' => 'Activos',
+    'trials' => 'De prueba',
     'suspendeds' => 'Suspendidos',
-    'inactives'  => 'Inactivos',
-    'monthly'    => 'Mensual',
-    'yearly'     => 'Anual',
+    'inactives' => 'Inactivos',
+    'pending_reviews' => 'En revisión',
+    'rejecteds' => 'Rechazados',
+    'monthly' => 'Mensual',
+    'yearly' => 'Anual',
 
     // Empresa
     'terminated' => 'Despedido',
-    'pending'    => 'Pendiente',
-    'justified'  => 'Justificado',
-    'approved'   => 'Aprobado',
-    'rejected'   => 'Rechazado',
+    'pending' => 'Pendiente',
+    'justified' => 'Justificado',
+    'approved' => 'Aprobado',
+    'rejected' => 'Rechazado',
 
-    "session" =>  [
+    'session' => [
         'present' => 'Presente',
         'late' => 'Tardanza',
         'absent' => 'Ausente',
@@ -55,6 +58,5 @@ return [
         'saturday' => 'Sábado',
         'sunday' => 'Domingo',
     ],
-
 
 ];
