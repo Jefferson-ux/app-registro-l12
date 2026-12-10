@@ -1,21 +1,21 @@
-@props(['token' => null])
+@props(['pin' => null])
 
 <div
     x-data="{
-        token: @js($token ?? ''),
+        pin: @js($pin ?? ''),
         copied: false,
-        setToken(val) {
-            this.token = val || '';
+        setPin(val) {
+            this.pin = val || '';
             this.copied = false;
         },
-        async copyToken() {
-            if (!this.token) return;
+        async copyPin() {
+            if (!this.pin) return;
             try {
                 if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(this.token);
+                    await navigator.clipboard.writeText(this.pin);
                 } else {
                     const ta = document.createElement('textarea');
-                    ta.value = this.token;
+                    ta.value = this.pin;
                     ta.setAttribute('readonly', '');
                     ta.style.cssText = 'position:fixed;left:-9999px;';
                     document.body.appendChild(ta);
@@ -26,21 +26,21 @@
                 this.copied = true;
                 setTimeout(() => (this.copied = false), 2000);
             } catch (e) {
-                console.error('Error al copiar el token:', e);
+                console.error('Error al copiar el PIN:', e);
             }
         }
     }"
-    x-on:device-token-generated.window="setToken($event.detail?.token ?? $event.detail?.[0]?.token ?? '')"
-    class="kiosk-token-wrap">
+    x-on:device-pin-generated.window="setPin($event.detail?.pin ?? $event.detail?.[0]?.pin ?? '')"
+    class="kiosk-pin-wrap">
     <style>
-        .kiosk-token-wrap {
+        .kiosk-pin-wrap {
             display: flex;
             flex-direction: column;
             gap: 14px;
             max-width: 100%;
         }
 
-        .kiosk-token-warn {
+        .kiosk-pin-warn {
             background: #f5e6c8;
             border: 1px solid #d6b47c;
             color: #4a3210;
@@ -49,32 +49,29 @@
             font-size: 14px;
         }
 
-        .kiosk-token-box {
+        .kiosk-pin-box {
             background: #3730a3;
             border: 1px solid #6366f1;
-            padding: 16px;
+            padding: 22px 16px;
             border-radius: 12px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 12px;
+            justify-content: center;
+            gap: 16px;
         }
 
-        .kiosk-token-input {
-            flex: 1 1 240px;
-            min-width: 0;
-            background: #eef2ff;
-            color: #1e1b4b;
-            border: 1px solid #a5b4fc;
-            border-radius: 8px;
-            padding: 10px 14px;
+        .kiosk-pin-code {
+            color: #eef2ff;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 14px;
-            font-weight: 700;
-            outline: none;
+            font-size: 40px;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            line-height: 1;
+            word-break: break-all;
         }
 
-        .kiosk-token-btn {
+        .kiosk-pin-btn {
             background: #6366f1;
             color: #fff;
             border: 1px solid #a5b4fc;
@@ -84,22 +81,26 @@
             cursor: pointer;
         }
 
-        .kiosk-token-btn.is-copied {
+        .kiosk-pin-btn.is-copied {
             background: #059669;
             border-color: #6ee7b7;
         }
 
         @media (max-width: 640px) {
-            .kiosk-token-btn {
+            .kiosk-pin-code {
+                font-size: 32px;
+            }
+
+            .kiosk-pin-btn {
                 width: 100%;
             }
         }
     </style>
 
-    <div class="kiosk-token-warn">{{ __('devices.token_warning') }}</div>
+    <div class="kiosk-pin-warn">{{ __('devices.pin_warning') }}</div>
 
-    <div class="kiosk-token-box">
-        <input type="text" readonly class="kiosk-token-input" :value="token" x-on:click="$el.select()">
-        <button type="button" class="kiosk-token-btn" :class="{ 'is-copied': copied }" x-on:click="copyToken()" x-text="copied ? @js(__('devices.copied')) : @js(__('actions.copy'))"></button>
+    <div class="kiosk-pin-box">
+        <span class="kiosk-pin-code" x-text="pin ? pin.split('').join(' ') : ''"></span>
+        <button type="button" class="kiosk-pin-btn" :class="{ 'is-copied': copied }" x-on:click="copyPin()" x-text="copied ? @js(__('devices.copied')) : @js(__('actions.copy'))"></button>
     </div>
 </div>

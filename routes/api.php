@@ -2,10 +2,10 @@
 
 use App\Http\Controllers\Api\AdminAttendanceController;
 use App\Http\Controllers\Api\AttendanceController;
-use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\KioskController;
 use App\Http\Controllers\Api\AuthKioskController;
+use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\KioskController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -15,13 +15,18 @@ Route::get('/user', function (Request $request) {
 
 Route::prefix('v1')->group(function () {
 
-    //! API de entrada
+    // ! API de entrada
     // api ==> GET https::/api/v1/
     Route::get('/', [HealthController::class, 'index'])->name('health-check');
 
-    //! APIs Autenticadas
+    // ! APIs Autenticadas
     // api ==> POST http::/api/v1/login
     Route::post('/login', [AuthController::class, 'login'])->name('api.login'); // Login de la API
+
+    // api ==> POST http::/api/v1/kiosk/pair (sin token, canjea PIN por token)
+    Route::post('/kiosk/pair', [AuthKioskController::class, 'pair'])
+        ->middleware('throttle:5,1')
+        ->name('kiosk.pair');
 
     Route::prefix('kiosk')->middleware(['auth:sanctum'])->group(function () {
         Route::post('/connect', [AuthKioskController::class, 'connect'])
@@ -44,7 +49,7 @@ Route::prefix('v1')->group(function () {
         // api ==> POST http::/api/v1/logout
         Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
 
-        //! APIs de Negocio
+        // ! APIs de Negocio
         // api ==> GET http::/api/v1/kiosk/employees/{code}/status
         Route::get('/kiosk/employees/{code}/status', [KioskController::class, 'getEmployeeStatus'])->name('get-employee-status');
 
@@ -57,7 +62,7 @@ Route::prefix('v1')->group(function () {
         // api ==> POST http::/api/v1/attendance/{id}/incidents
         Route::post('/attendance/{id}/incidents', [AttendanceController::class, 'storeIncident'])->name('store-attendance-incident');
 
-        //! Admin Attendance APIs
+        // ! Admin Attendance APIs
         // api ==> GET http::/api/v1/admin/attendance/summary
         Route::get('/admin/attendance/summary', [AdminAttendanceController::class, 'summary'])->name('get-admin-attendance-summary');
 
@@ -67,6 +72,6 @@ Route::prefix('v1')->group(function () {
         // api ==> GET http::/api/v1/admin/attendance/{id}
         Route::get('/admin/attendance/{id}', [AdminAttendanceController::class, 'show'])->name('get-admin-attendance-by-id');
 
-        //! Admin Kiosk APIs
+        // ! Admin Kiosk APIs
     });
 });

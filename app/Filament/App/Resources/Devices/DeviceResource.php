@@ -64,16 +64,16 @@ class DeviceResource extends Resource
                     ->unique(
                         table: 'devices',
                         ignoreRecord: true,
-                        modifyRuleUsing: fn(Unique $rule): Unique => $rule
+                        modifyRuleUsing: fn (Unique $rule): Unique => $rule
                             ->where('tenant_id', auth()->user()?->tenant_id),
                     ),
                 Select::make('branch_id')
                     ->label(__('fields.branch'))
-                    ->required(fn(?Device $record) => $record === null)
-                    ->options(fn() => Branch::query()
+                    ->required(fn (?Device $record) => $record === null)
+                    ->options(fn () => Branch::query()
                         ->where('tenant_id', auth()->user()?->tenant_id)
                         ->pluck('name', 'id'))
-                    ->rules(fn() => [
+                    ->rules(fn () => [
                         Rule::exists('branches', 'id')
                             ->where('tenant_id', auth()->user()?->tenant_id),
                     ]),
@@ -102,7 +102,7 @@ class DeviceResource extends Resource
                                 TextEntry::make('type')
                                     ->label(__('fields.type'))
                                     ->badge()
-                                    ->formatStateUsing(fn(DeviceType $state): string => $state->getLabel())
+                                    ->formatStateUsing(fn (DeviceType $state): string => $state->getLabel())
                                     ->color('primary'),
                                 TextEntry::make('branch.name')
                                     ->label(__('fields.branch'))
@@ -114,17 +114,17 @@ class DeviceResource extends Resource
                                 TextEntry::make('is_active')
                                     ->label(__('fields.status'))
                                     ->badge()
-                                    ->formatStateUsing(fn(Device $record): string => ! $record->is_active
+                                    ->formatStateUsing(fn (Device $record): string => ! $record->is_active
                                         ? __('fields.disconnected')
                                         : ($record->is_online ? __('fields.online') : __('fields.offline')))
-                                    ->color(fn(Device $record): string => ! $record->is_active
+                                    ->color(fn (Device $record): string => ! $record->is_active
                                         ? 'gray'
                                         : ($record->is_online ? 'success' : 'warning')),
                                 TextEntry::make('is_online')
                                     ->label(__('fields.online'))
                                     ->badge()
-                                    ->formatStateUsing(fn(bool $state): string => $state ? __('fields.online') : __('fields.offline'))
-                                    ->color(fn(bool $state): string => $state ? 'success' : 'gray'),
+                                    ->formatStateUsing(fn (bool $state): string => $state ? __('fields.online') : __('fields.offline'))
+                                    ->color(fn (bool $state): string => $state ? 'success' : 'gray'),
                                 TextEntry::make('last_used_at')
                                     ->label(__('fields.last_used_at'))
                                     ->since()
@@ -176,15 +176,15 @@ class DeviceResource extends Resource
                 TextColumn::make('type')
                     ->label(__('fields.type'))
                     ->badge()
-                    ->formatStateUsing(fn(DeviceType $state): string => $state->getLabel())
+                    ->formatStateUsing(fn (DeviceType $state): string => $state->getLabel())
                     ->color('primary'),
                 TextColumn::make('is_active')
                     ->label(__('fields.status'))
                     ->badge()
-                    ->formatStateUsing(fn(Device $record): string => ! $record->is_active
+                    ->formatStateUsing(fn (Device $record): string => ! $record->is_active
                         ? __('fields.disconnected')
                         : ($record->is_online ? __('fields.online') : __('fields.offline')))
-                    ->color(fn(Device $record): string => ! $record->is_active
+                    ->color(fn (Device $record): string => ! $record->is_active
                         ? 'gray'
                         : ($record->is_online ? 'success' : 'warning')),
                 TextColumn::make('last_used_at')
@@ -202,9 +202,9 @@ class DeviceResource extends Resource
                         Action::make('deactivate')
                             ->label(__('actions.deactivate_kiosk'))
                             ->color('danger')
-                            ->visible(fn(Device $record): bool => $record->is_active && $record->tokens()->exists())
+                            ->visible(fn (Device $record): bool => $record->is_active && $record->tokens()->exists())
                             ->requiresConfirmation()
-                            ->action(fn(Device $record) => $record->disconnect()),
+                            ->action(fn (Device $record) => $record->disconnect()),
 
                         Action::make('regenerateToken')
                             ->label(__('actions.regenerate_token'))
@@ -214,7 +214,7 @@ class DeviceResource extends Resource
                             ->modalDescription(__('devices.regenerate_description'))
                             ->action(function (Device $record, $livewire): void {
                                 $record->disconnect();
-                                $livewire->showGeneratedToken($record->issueToken());
+                                $livewire->showGeneratedPin($record->issuePairingPin());
                             }),
                     ]),
                 DeleteAction::make()

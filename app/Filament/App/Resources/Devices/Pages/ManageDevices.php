@@ -13,7 +13,7 @@ class ManageDevices extends ManageRecords
 
     protected string $view = 'filament.app.resources.devices.pages.manage-devices';
 
-    public ?string $generatedToken = null;
+    public ?string $generatedPin = null;
 
     protected function getHeaderActions(): array
     {
@@ -23,24 +23,24 @@ class ManageDevices extends ManageRecords
                 ->modalHeading(__('devices.create_heading'))
                 ->modalSubmitActionLabel(__('devices.create_button'))
                 ->after(function (Device $record): void {
-                    $this->showGeneratedToken($record->issueToken());
+                    $this->showGeneratedPin($record->issuePairingPin());
                 }),
         ];
     }
 
-    public function showGeneratedToken(string $token): void
+    public function showGeneratedPin(string $pin): void
     {
-        $this->generatedToken = $token;
+        $this->generatedPin = $pin;
 
-        $this->dispatch('device-token-generated', token: $token);
-        $this->dispatch('open-modal', id: 'device-token-modal');
+        $this->dispatch('device-pin-generated', pin: $pin);
+        $this->dispatch('open-modal', id: 'device-pin-modal');
     }
 
-    public function closeTokenModal(): void
+    public function closePinModal(): void
     {
-        $this->generatedToken = null;
+        $this->generatedPin = null;
 
-        $this->dispatch('device-token-generated', token: '');
-        $this->dispatch('close-modal', id: 'device-token-modal');
+        $this->dispatch('device-pin-generated', pin: '');
+        $this->dispatch('close-modal', id: 'device-pin-modal');
     }
 }
