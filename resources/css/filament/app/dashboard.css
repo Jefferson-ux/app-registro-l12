@@ -1,0 +1,142 @@
+/* =================================================================
+   TARJETAS DE ESTADÍSTICAS DEL DASHBOARD - MODO CLARO Y OSCURO
+   ============================================================= */
+[class*="stat-card-"] {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden !important;
+    padding: 1.15rem 1.25rem !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border-radius: 1rem !important;
+    color: #ffffff !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.55) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+[class*="stat-card-"]:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 20px 36px -18px rgba(15, 23, 42, 0.60) !important;
+}
+
+[class*="stat-card-"] :is(
+    .fi-wi-stats-overview-stat-value,
+    .fi-wi-stats-overview-stat-label,
+    .fi-wi-stats-overview-stat-label-ctn,
+    .fi-wi-stats-overview-stat-description
+) {
+    color: #ffffff !important;
+}
+
+[class*="stat-card-"] .fi-wi-stats-overview-stat-value {
+    font-size: 1.9rem !important;
+    font-weight: 700 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.02em !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+[class*="stat-card-"] .fi-wi-stats-overview-stat-label {
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    opacity: 0.85;
+}
+
+[class*="stat-card-"] .fi-wi-stats-overview-stat-description {
+    font-size: 0.75rem !important;
+    opacity: 0.80;
+}
+
+[class*="stat-card-"] .fi-wi-stats-overview-stat-chart {
+    opacity: 0.90;
+}
+
+/* Total de empleados */
+.stat-card-employee-count {
+    background:
+        radial-gradient(120% 120% at 0% 0%, rgba(255, 255, 255, 0.25), transparent 55%),
+        linear-gradient(135deg, #38bdf8 0%, #2563eb 55%, #1e40af 100%) !important;
+}
+
+.dark .stat-card-employee-count {
+    background:
+        radial-gradient(120% 120% at 0% 0%, rgba(56, 189, 248, 0.18), transparent 55%),
+        linear-gradient(135deg, #0c4a6e 0%, #1e3a8a 60%, #0f172a 100%) !important;
+}
+
+/* Ausentes */
+.stat-card-absent-count {
+    background:
+        radial-gradient(120% 120% at 0% 0%, rgba(255, 255, 255, 0.25), transparent 55%),
+        linear-gradient(135deg, #fb7185 0%, #e11d48 60%, #9f1239 100%) !important;
+}
+
+.dark .stat-card-absent-count {
+    background:
+        radial-gradient(120% 120% at 0% 0%, rgba(251, 113, 133, 0.16), transparent 55%),
+        linear-gradient(135deg, #7f1d1d 0%, #4c0519 65%, #1f0a0a 100%) !important;
+}
+
+/* Tardanzas */
+.stat-card-late-count {
+    background:
+        radial-gradient(120% 120% at 0% 0%, rgba(255, 255, 255, 0.28), transparent 55%),
+        linear-gradient(135deg, #fcd34d 0%, #f59e0b 55%, #b45309 100%) !important;
+}
+
+.dark .stat-card-late-count {
+    background:
+        radial-gradient(120% 120% at 0% 0%, rgba(251, 191, 36, 0.16), transparent 55%),
+        linear-gradient(135deg, #78350f 0%, #451a03 65%, #1c0a00 100%) !important;
+}
+
+/* Presentes */
+.stat-card-present-count {
+    background:
+        radial-gradient(120% 120% at 0% 0%, rgba(255, 255, 255, 0.25), transparent 55%),
+        linear-gradient(135deg, #6ee7b7 0%, #10b981 55%, #047857 100%) !important;
+}
+
+.dark .stat-card-present-count {
+    background:
+        radial-gradient(120% 120% at 0% 0%, rgba(52, 211, 153, 0.16), transparent 55%),
+        linear-gradient(135deg, #064e3b 0%, #022c22 65%, #01120d 100%) !important;
+}
+
+/* Permisos / licencias */
+.stat-card-leave-count {
+    background:
+        radial-gradient(120% 120% at 0% 0%, rgba(255, 255, 255, 0.24), transparent 55%),
+        linear-gradient(135deg, #cbd5e1 0%, #64748b 55%, #334155 100%) !important;
+}
+
+.dark .stat-card-leave-count {
+    background:
+        radial-gradient(120% 120% at 0% 0%, rgba(148, 163, 184, 0.16), transparent 55%),
+        linear-gradient(135deg, #334155 0%, #1e293b 65%, #0f172a 100%) !important;
+}
+
+/* Incompletos / pendientes */
+.stat-card-incomplete-count {
+    background:
+        radial-gradient(120% 120% at 0% 0%, rgba(255, 255, 255, 0.26), transparent 55%),
+        linear-gradient(135deg, #c4b5fd 0%, #8b5cf6 55%, #6d28d9 100%) !important;
+}
+
+.dark .stat-card-incomplete-count {
+    background:
+        radial-gradient(120% 120% at 0% 0%, rgba(167, 139, 250, 0.18), transparent 55%),
+        linear-gradient(135deg, #4c1d95 0%, #2e1065 65%, #170733 100%) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [class*="stat-card-"] {
+        transition: none !important;
+    }
+
+    [class*="stat-card-"]:hover {
+        transform: none !important;
+    }
+}

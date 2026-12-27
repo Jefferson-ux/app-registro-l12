@@ -1,0 +1,243 @@
+/* =================================================================
+   TABLAS DE FILAMENT - MODO CLARO Y OSCURO
+   ============================================================= */
+:root {
+    --ft-header: #f8fafc;
+    --ft-body: #ffffff;
+    --ft-border: #e2e8f0;
+    --ft-row-border: #f1f5f9;
+    --ft-hover: #f8fafc;
+    --ft-selected: rgba(14, 165, 233, 0.08);
+    --ft-text: #0f172a;
+    --ft-text-muted: #64748b;
+    --ft-header-text: #475569;
+    --ft-focus: #0ea5e9;
+    --ft-radius: var(--radius-xl, 0.75rem);
+}
+
+.dark {
+    --ft-header: #111827;
+    --ft-body: #0f172a;
+    --ft-border: rgba(148, 163, 184, 0.16);
+    --ft-row-border: rgba(148, 163, 184, 0.08);
+    --ft-hover: rgba(148, 163, 184, 0.06);
+    --ft-selected: rgba(56, 189, 248, 0.12);
+    --ft-text: #e2e8f0;
+    --ft-text-muted: #94a3b8;
+    --ft-header-text: #cbd5e1;
+    --ft-focus: #38bdf8;
+}
+
+.fi-ta-ctn {
+    border: 1px solid var(--ft-border);
+    border-radius: var(--ft-radius);
+    background-color: var(--ft-body);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 24px -18px rgba(15, 23, 42, 0.16);
+    overflow: visible;
+}
+
+.dark .fi-ta-ctn {
+    box-shadow: none;
+}
+
+/* Zona superior: un solo color continuo (cabecera, filtros y barra de herramientas) */
+.fi-ta-ctn .fi-ta-header-ctn {
+    background-color: var(--ft-header);
+    border-top-left-radius: calc(var(--ft-radius) - 1px);
+    border-top-right-radius: calc(var(--ft-radius) - 1px);
+}
+
+.fi-ta-ctn .fi-ta-header,
+.fi-ta-ctn .fi-ta-header-toolbar,
+.fi-ta-ctn .fi-ta-filters-above-content-ctn {
+    background-color: transparent;
+    border-color: transparent;
+    border-bottom: 0;
+}
+
+.fi-ta-ctn .fi-ta-filter-indicators,
+.fi-ta-ctn .fi-ta-selection-indicator,
+.fi-ta-ctn .fi-ta-reorder-indicator {
+    background-color: var(--ft-header);
+    border-bottom: 0;
+    color: var(--ft-header-text);
+}
+
+.fi-ta-ctn .fi-ta-content-header {
+    background-color: var(--ft-header);
+}
+
+/* Encabezados de columna */
+.fi-ta-ctn .fi-ta-table > thead > tr {
+    background-color: var(--ft-header);
+    border-width: 0;
+}
+
+.fi-ta-ctn .fi-ta-table > thead > tr > th {
+    background-color: var(--ft-header);
+    color: var(--ft-header-text);
+    border-top: 0;
+    border-bottom: 0;
+}
+
+.fi-ta-ctn .fi-ta-table > thead > tr:last-child > th {
+    border-bottom: 1px solid var(--ft-border);
+}
+
+.fi-ta-ctn .fi-ta-header-cell,
+.fi-ta-ctn .fi-ta-header-group-cell {
+    color: var(--ft-header-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.fi-ta-ctn .fi-ta-header-cell-sort-btn {
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+}
+
+.fi-ta-ctn .fi-ta-header-cell-sort-btn:focus-visible {
+    outline: 2px solid var(--ft-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.fi-ta-ctn .fi-ta-header-cell .fi-icon {
+    color: var(--ft-text-muted);
+}
+
+.fi-ta-ctn .fi-ta-header-cell.fi-ta-header-cell-sorted .fi-icon {
+    color: var(--ft-text);
+}
+
+/* Filas de datos: un solo color, sin franjas alternas */
+.fi-ta-ctn .fi-ta-table > tbody > tr {
+    border-width: 0;
+}
+
+.fi-ta-ctn .fi-ta-row {
+    background-color: transparent;
+}
+
+.fi-ta-ctn .fi-ta-row.fi-striped {
+    background-color: transparent;
+}
+
+@media (hover: hover) {
+    .fi-ta-ctn .fi-ta-row:hover {
+        background-color: var(--ft-hover);
+    }
+}
+
+.fi-ta-ctn .fi-ta-row.fi-selected {
+    background-color: var(--ft-selected);
+}
+
+.fi-ta-ctn .fi-ta-row > .fi-ta-cell {
+    color: var(--ft-text);
+    border-bottom: 1px solid var(--ft-row-border);
+}
+
+.fi-ta-ctn .fi-ta-table > tbody > tr:last-child > .fi-ta-cell {
+    border-bottom: 0;
+}
+
+.fi-ta-ctn .fi-ta-cell-label {
+    color: var(--ft-text-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.fi-ta-ctn .fi-ta-cell-content {
+    font-size: 0.875rem;
+}
+
+/* Filas eliminadas mediante SoftDeletes */
+.fi-ta-ctn .fi-ta-row.is-trashed {
+    background-color: rgba(100, 116, 139, 0.1);
+    opacity: 0.65;
+}
+
+.fi-ta-ctn .fi-ta-row.is-trashed > .fi-ta-cell {
+    color: var(--ft-text-muted);
+}
+
+.dark .fi-ta-ctn .fi-ta-row.is-trashed {
+    background-color: rgba(148, 163, 184, 0.1);
+    opacity: 0.55;
+}
+
+/* Estado vacío */
+.fi-ta-ctn .fi-ta-empty-state {
+    padding: 2.5rem 1.5rem;
+}
+
+.fi-ta-ctn .fi-ta-empty-state-icon-bg {
+    background-color: color-mix(in srgb, var(--ft-focus) 10%, transparent);
+    color: var(--ft-focus);
+}
+
+.fi-ta-ctn .fi-ta-empty-state-heading {
+    color: var(--ft-text);
+    font-weight: 600;
+}
+
+.fi-ta-ctn .fi-ta-empty-state-description {
+    color: var(--ft-text-muted);
+}
+
+.fi-ta-ctn .fi-pagination {
+    border-color: var(--ft-border);
+}
+
+/* =================================================================
+   FILAS APILADAS EN MÓVIL (->stackedOnMobile())
+   ============================================================= */
+@media (width < 40rem) {
+    .fi-ta-ctn .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody {
+        display: grid;
+        gap: 0.75rem;
+        padding: 0.75rem;
+    }
+
+    .fi-ta-ctn .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > tr {
+        background-color: var(--ft-body);
+        border: 1px solid var(--ft-border);
+        border-radius: var(--radius-lg, 0.5rem);
+        padding: 0.875rem 1rem;
+    }
+
+    .fi-ta-ctn .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:not(.fi-ta-selection-cell) {
+        padding-inline: 0;
+        padding-block: 0.35rem;
+        border-bottom: 0;
+    }
+
+    .fi-ta-ctn .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-selection-cell {
+        top: 0.875rem;
+        inset-inline-end: 1rem;
+    }
+
+    .fi-ta-ctn .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > tr:has(> .fi-ta-selection-cell) > .fi-ta-cell:not(.fi-ta-selection-cell):nth-child(2) {
+        padding-inline-end: 2.25rem;
+    }
+
+    .fi-ta-ctn .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:has(.fi-ta-actions) {
+        margin-top: 0.25rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--ft-row-border);
+    }
+
+    .fi-ta-ctn .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:has(.fi-ta-actions) > .fi-ta-actions {
+        justify-content: flex-end;
+    }
+
+    .fi-ta-ctn .fi-ta-table-stacked-header-cell {
+        background-color: var(--ft-header);
+        border-bottom: 1px solid var(--ft-border);
+    }
+}

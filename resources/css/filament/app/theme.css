@@ -1,0 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import './tables.css';
+@import './navigation.css';
+@import './dashboard.css';
+@import './scrollbars.css';
+@import './theme-loader.css';
+@import './animations.css';
+@import './decorations.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';

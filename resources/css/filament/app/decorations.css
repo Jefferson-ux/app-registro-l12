@@ -1,0 +1,126 @@
+/* =================================================================
+   DECORACIONES PERMANENTES - MODO CLARO Y OSCURO
+   Este archivo se puede quitar o editar sin afectar el resto del tema.
+   ============================================================= */
+:root {
+    --fi-star-a: rgba(14, 165, 233, 0.28);
+    --fi-star-b: rgba(100, 116, 139, 0.24);
+    --fi-star-glow: rgba(56, 189, 248, 0.18);
+    --fi-glow-a: rgba(37, 99, 235, 0.5);
+    --fi-glow-b: rgba(56, 189, 248, 0.8);
+}
+
+.dark {
+    --fi-star-a: rgba(125, 211, 252, 0.45);
+    --fi-star-b: rgba(226, 232, 240, 0.22);
+    --fi-star-glow: rgba(56, 189, 248, 0.22);
+    --fi-glow-a: rgba(56, 189, 248, 0.3);
+    --fi-glow-b: rgba(125, 211, 252, 0.65);
+}
+
+/* Campo de estrellas: dos capas de puntos que se desplazan lentamente */
+.fi-body::before,
+.fi-body::after {
+    content: '';
+    position: fixed;
+    inset: -420px;
+    z-index: -1;
+    pointer-events: none;
+    background-repeat: repeat;
+    will-change: transform;
+}
+
+.fi-body::before {
+    background-image:
+        radial-gradient(circle at 34px 48px, var(--fi-star-a) 0, var(--fi-star-a) 1.2px, transparent 1.8px),
+        radial-gradient(circle at 128px 96px, var(--fi-star-b) 0, var(--fi-star-b) 0.9px, transparent 1.5px),
+        radial-gradient(circle at 208px 176px, var(--fi-star-a) 0, var(--fi-star-a) 1.1px, transparent 1.7px),
+        radial-gradient(circle at 72px 196px, var(--fi-star-b) 0, var(--fi-star-b) 0.9px, transparent 1.5px),
+        radial-gradient(circle at 168px 222px, var(--fi-star-glow) 0, var(--fi-star-glow) 1px, transparent 1.6px);
+    background-size: 260px 260px;
+    animation: fi-stars-drift-a 90s linear infinite;
+}
+
+.fi-body::after {
+    background-image:
+        radial-gradient(circle at 60px 80px, var(--fi-star-glow) 0, var(--fi-star-glow) 1.4px, transparent 2px),
+        radial-gradient(circle at 250px 140px, var(--fi-star-b) 0, var(--fi-star-b) 0.9px, transparent 1.5px),
+        radial-gradient(circle at 320px 300px, var(--fi-star-a) 0, var(--fi-star-a) 1.3px, transparent 1.9px),
+        radial-gradient(circle at 150px 340px, var(--fi-star-b) 0, var(--fi-star-b) 0.8px, transparent 1.4px);
+    background-size: 390px 390px;
+    animation: fi-stars-drift-b 130s linear infinite;
+}
+
+@keyframes fi-stars-drift-a {
+    0% {
+        transform: translate3d(0, 0, 0);
+        opacity: 0.65;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate3d(-260px, -260px, 0);
+        opacity: 0.65;
+    }
+}
+
+@keyframes fi-stars-drift-b {
+    0% {
+        transform: translate3d(0, 0, 0);
+        opacity: 0.7;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate3d(390px, -390px, 0);
+        opacity: 0.7;
+    }
+}
+
+/* Pulso suave del elemento activo del sidebar */
+@keyframes fi-active-glow {
+    0%,
+    100% {
+        box-shadow: 0 8px 18px -10px var(--fi-glow-a);
+    }
+
+    50% {
+        box-shadow: 0 10px 24px -8px var(--fi-glow-b);
+    }
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-btn {
+    animation: fi-active-glow 4.5s ease-in-out infinite;
+}
+
+@media (max-width: 640px) {
+    .fi-body::before,
+    .fi-body::after {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-body::before,
+    .fi-body::after {
+        animation: none;
+        opacity: 0.55;
+    }
+
+    .fi-sidebar-item.fi-active .fi-sidebar-item-btn {
+        animation: none;
+    }
+}
+
+@media print {
+    .fi-body::before,
+    .fi-body::after {
+        display: none;
+    }
+}

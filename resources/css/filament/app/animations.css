@@ -1,0 +1,235 @@
+/* =================================================================
+   TRANSICIONES Y ANIMACIONES - MODO CLARO Y OSCURO
+   ============================================================= */
+:root {
+    --fi-motion-fast: 150ms;
+    --fi-motion-base: 220ms;
+    --fi-motion-slow: 320ms;
+    --fi-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+    /* Las animaciones solo usan opacidad y transformaciones, pero se declaran
+       los mismos tiempos en modo oscuro para mantener el archivo autocontenido. */
+    --fi-motion-fast: 150ms;
+    --fi-motion-base: 220ms;
+    --fi-motion-slow: 320ms;
+    --fi-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fi-page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fi-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fi-hover-lift {
+    from {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(-1px);
+    }
+}
+
+@keyframes fi-form-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fi-tab-panel-enter {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Entrada suave del contenido de la página */
+.fi-main .fi-page {
+    animation: fi-page-enter var(--fi-motion-slow) var(--fi-motion-ease);
+}
+
+/* Tarjetas de estadísticas: aparición escalonada */
+.fi-main .fi-wi-stats-overview-stat {
+    animation: fi-fade-up 360ms var(--fi-motion-ease) backwards;
+}
+
+.fi-main .fi-wi-stats-overview-stat:nth-child(2) {
+    animation-delay: 40ms;
+}
+
+.fi-main .fi-wi-stats-overview-stat:nth-child(3) {
+    animation-delay: 80ms;
+}
+
+.fi-main .fi-wi-stats-overview-stat:nth-child(4) {
+    animation-delay: 120ms;
+}
+
+.fi-main .fi-wi-stats-overview-stat:nth-child(5) {
+    animation-delay: 160ms;
+}
+
+.fi-main .fi-wi-stats-overview-stat:nth-child(6) {
+    animation-delay: 200ms;
+}
+
+/* Formularios: sus bloques aparecen escalonados al cargar */
+.fi-sc-form > :not(.fi-sc-tabs) {
+    animation: fi-form-enter var(--fi-motion-slow) var(--fi-motion-ease) backwards;
+}
+
+.fi-sc-form > :nth-child(2) {
+    animation-delay: 45ms;
+}
+
+.fi-sc-form > :nth-child(3) {
+    animation-delay: 90ms;
+}
+
+.fi-sc-form > :nth-child(4) {
+    animation-delay: 135ms;
+}
+
+.fi-sc-form > :nth-child(5) {
+    animation-delay: 180ms;
+}
+
+.fi-sc-form > :nth-child(6) {
+    animation-delay: 225ms;
+}
+
+.fi-sc-form > :nth-child(7) {
+    animation-delay: 270ms;
+}
+
+.fi-sc-form > :nth-child(8) {
+    animation-delay: 315ms;
+}
+
+.fi-sc-form > :nth-child(9) {
+    animation-delay: 360ms;
+}
+
+.fi-sc-form > :nth-child(10) {
+    animation-delay: 405ms;
+}
+
+.fi-sc-form > :nth-child(n + 11) {
+    animation-delay: 450ms;
+}
+
+/* Pestañas: panel activo con entrada suave */
+.fi-sc-tabs .fi-sc-tabs-tab.fi-active {
+    animation: fi-tab-panel-enter var(--fi-motion-base) var(--fi-motion-ease);
+}
+
+/* Botones, pestañas e iconos: pequeño realce al pasar el cursor */
+.fi-btn,
+.fi-icon-btn,
+.fi-tabs-item {
+    transition:
+        transform var(--fi-motion-fast) var(--fi-motion-ease),
+        box-shadow var(--fi-motion-fast) ease,
+        background-color var(--fi-motion-fast) ease,
+        border-color var(--fi-motion-fast) ease,
+        color var(--fi-motion-fast) ease;
+}
+
+@media (hover: hover) {
+    .fi-btn:hover,
+    .fi-icon-btn:hover,
+    .fi-tabs-item:hover {
+        transform: translateY(-1px);
+        animation: fi-hover-lift var(--fi-motion-fast) var(--fi-motion-ease);
+    }
+
+    .fi-ta-ctn .fi-ta-row {
+        transition: background-color var(--fi-motion-fast) ease;
+    }
+}
+
+.fi-btn:active {
+    transform: translateY(1px) scale(0.99);
+}
+
+/* Encabezados ordenables de tablas */
+.fi-ta-ctn .fi-ta-header-cell-sort-btn {
+    transition: color var(--fi-motion-fast) ease;
+}
+
+.fi-ta-ctn .fi-ta-header-cell-sort-btn:hover {
+    color: var(--ft-text);
+}
+
+/* Navegación lateral */
+.fi-sidebar-item-btn,
+.fi-topbar-item-btn {
+    transition:
+        background-color var(--fi-motion-fast) ease,
+        color var(--fi-motion-fast) ease,
+        transform var(--fi-motion-fast) var(--fi-motion-ease);
+}
+
+@media (hover: hover) {
+    .fi-sidebar-item-btn:hover {
+        transform: translateX(2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-main .fi-page,
+    .fi-main .fi-wi-stats-overview-stat,
+    .fi-sc-form > :not(.fi-sc-tabs),
+    .fi-sc-tabs .fi-sc-tabs-tab.fi-active {
+        animation: none;
+    }
+
+    .fi-ta-ctn .fi-ta-row,
+    .fi-ta-ctn .fi-ta-header-cell-sort-btn,
+    .fi-btn,
+    .fi-icon-btn,
+    .fi-tabs-item,
+    .fi-sidebar-item-btn,
+    .fi-topbar-item-btn {
+        transition: none;
+    }
+
+    .fi-btn,
+    .fi-icon-btn,
+    .fi-tabs-item,
+    .fi-sidebar-item-btn {
+        transform: none;
+    }
+}

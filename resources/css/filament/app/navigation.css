@@ -1,0 +1,141 @@
+/* =================================================================
+   TOPBAR Y SIDEBAR - MODO CLARO Y OSCURO
+   ============================================================= */
+:root {
+    --fs-bar: #1e293b;
+    --fs-text: #cbd5e1;
+    --fs-text-strong: #ffffff;
+    --fs-text-muted: #94a3b8;
+    --fs-hover: rgba(148, 163, 184, 0.14);
+    --fs-border: rgba(148, 163, 184, 0.18);
+    --fs-active-from: #2563eb;
+    --fs-active-to: #1d4ed8;
+    --fs-focus: #38bdf8;
+}
+
+.dark {
+    --fs-bar: #030712;
+}
+
+/* Topbar */
+.fi-topbar {
+    background-color: var(--fs-bar);
+    border-bottom: 1px solid var(--fs-border);
+}
+
+.fi-topbar-item-btn {
+    border-radius: 0.5rem;
+    color: var(--fs-text);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.fi-topbar-item-label {
+    color: inherit;
+}
+
+.fi-topbar-item-btn:hover {
+    background-color: var(--fs-hover);
+    color: var(--fs-text-strong);
+}
+
+.fi-topbar .fi-icon-btn,
+.fi-topbar .fi-topbar-item-icon {
+    color: var(--fs-text);
+}
+
+.fi-topbar .fi-icon-btn:hover {
+    background-color: var(--fs-hover);
+    color: var(--fs-text-strong);
+}
+
+/* Sidebar */
+.fi-sidebar-nav,
+.fi-sidebar {
+    background-color: var(--fs-bar);
+}
+
+.fi-sidebar-header {
+    border-bottom: 1px solid var(--fs-border);
+}
+
+.fi-sidebar-header .fi-icon-btn {
+    color: var(--fs-text-muted);
+}
+
+.fi-sidebar-header .fi-icon-btn:hover {
+    background-color: var(--fs-hover);
+    color: var(--fs-text-strong);
+}
+
+/* Ocultar solo el nombre de la empresa; el logo se conserva */
+.fi-sidebar-header-logo-ctn span {
+    display: none;
+}
+
+.fi-logo {
+    color: var(--fs-text);
+}
+
+/* Items de navegación */
+.fi-sidebar-item-btn {
+    border-radius: 0.55rem;
+    color: var(--fs-text);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.fi-sidebar-item-label {
+    color: inherit;
+    font-weight: 500;
+}
+
+.fi-sidebar-item-icon {
+    color: var(--fs-text-muted);
+    transition: color 0.15s ease;
+}
+
+.fi-sidebar-item-btn:hover {
+    background-color: var(--fs-hover);
+    color: var(--fs-text-strong);
+}
+
+.fi-sidebar-item-btn:hover .fi-sidebar-item-icon {
+    color: var(--fs-text-strong);
+}
+
+/* Item activo */
+.fi-sidebar-item.fi-active {
+    background: transparent;
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-btn {
+    background: linear-gradient(135deg, var(--fs-active-from), var(--fs-active-to));
+    color: var(--fs-text-strong);
+    box-shadow: 0 8px 18px -10px rgba(37, 99, 235, 0.85);
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: var(--fs-text-strong);
+    font-weight: 600;
+}
+
+/* Títulos de grupo */
+.fi-sidebar-group-label {
+    color: var(--fs-text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.fi-sidebar-group-btn {
+    border-bottom: 1px solid var(--fs-border);
+    margin-bottom: 0.5rem;
+}
+
+/* Foco accesible */
+.fi-sidebar-item-btn:focus-visible,
+.fi-topbar-item-btn:focus-visible {
+    outline: 2px solid var(--fs-focus);
+    outline-offset: 2px;
+}
